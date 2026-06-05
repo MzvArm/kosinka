@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QIX</title>
+</head>
+
+<body
+    style="margin: 0; padding: 1rem; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; min-height: 100vh;">
+
+    <!-- СТИЛИ -->
+    <style>
+        /* Контейнер игры */
+        .qix-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0;
+            background: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            overflow: hidden;
+            position: relative;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Заголовок */
+        #qix-widget .game-header {
+            background: linear-gradient(135deg, #2563eb 0%, #4f8dff 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #qix-widget .game-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: qix-rotate 20s linear infinite;
+        }
+
+        @keyframes qix-rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #qix-widget .game-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        #qix-widget .game-subtitle {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Игровое поле */
+        #qix-widget .game-content {
+            padding: 1rem;
+            background: #ffffff;
+            position: relative;
+        }
+
+        /* Статистика */
+        #qix-widget .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 0.75rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            flex-wrap: wrap;
+        }
+
+        #qix-widget .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e2e8f0;
+        }
+
+        #qix-widget .stat-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        #qix-widget .stat-value {
+            font-size: 1rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: #2563eb;
+        }
+
+        /* Игровое поле canvas */
+        #qix-widget .game-board {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        #qix-widget canvas {
+            border: 2px solid #2563eb;
+            border-radius: 0.5rem;
+            background: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6" fill="none" stroke="%23ff6b35" stroke-width="2"/><line x1="16" y1="6" x2="16" y2="26" stroke="%23ff6b35" stroke-width="1"/><line x1="6" y1="16" x2="26" y2="16" stroke="%23ff6b35" stroke-width="1"/></svg>') 16 16, crosshair;
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Прогресс бар */
+        #qix-widget .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        #qix-widget .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb 0%, #4f8dff 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* Кнопки управления */
+        #qix-widget .controls {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        #qix-widget .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #qix-widget .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #4f8dff 100%);
+            color: white;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.20);
+        }
+
+        #qix-widget .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        #qix-widget .btn-secondary {
+            background: #eef2ff;
+            color: #1f2937;
+            border: 1px solid #2563eb;
+        }
+
+        #qix-widget .btn-secondary:active {
+            background: #dbeafe;
+        }
+
+        /* Экран начала игры */
+        #qix-widget .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            min-height: 400px;
+        }
+
+        #qix-widget .start-content {
+            flex: 1;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            overflow-y: auto;
+        }
+
+        #qix-widget .rules-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        #qix-widget .rules-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1.25rem;
+            text-align: center;
+            position: relative;
+        }
+
+        #qix-widget .rules-title::after {
+            content: '';
+            position: absolute;
+            bottom: -0.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, #2563eb 0%, #4f8dff 100%);
+            border-radius: 999px;
+        }
+
+        #qix-widget .rules-grid {
+            display: grid;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+
+        #qix-widget .rule-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        #qix-widget .rule-icon {
+            font-size: 1.25rem;
+            width: 1.75rem;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        #qix-widget .rule-text {
+            flex: 1;
+            color: #4b5563;
+            line-height: 1.4;
+            font-size: 0.875rem;
+        }
+
+        #qix-widget .start-button {
+            padding: 0.875rem 2.5rem;
+            font-size: 1rem;
+            background: linear-gradient(135deg, #2563eb 0%, #4f8dff 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.20);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #qix-widget .start-button:active {
+            transform: scale(0.98);
+        }
+
+        /* Сообщение об окончании уровня */
+        #qix-widget .level-complete-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 2000;
+            width: 90%;
+            max-width: 350px;
+            border: 1px solid rgba(37, 99, 235, 0.25);
+        }
+
+        #qix-widget .level-complete-message h2 {
+            font-size: 1.5rem;
+            color: #2563eb;
+            margin-bottom: 0.75rem;
+        }
+
+        #qix-widget .level-complete-message p {
+            color: #9ca3af;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+        }
+
+        #qix-widget .hidden {
+            display: none !important;
+        }
+
+        /* Адаптивность для планшетов */
+        @media (max-width: 768px) {
+            #qix-widget .game-header {
+                padding: 1rem;
+            }
+
+            #qix-widget .game-title {
+                font-size: 1.25rem;
+            }
+
+            #qix-widget .game-subtitle {
+                font-size: 0.75rem;
+            }
+
+            #qix-widget .game-content {
+                padding: 0.75rem;
+            }
+
+            #qix-widget .stats-container {
+                gap: 0.5rem;
+                padding: 0.5rem;
+                margin-bottom: 0.75rem;
+            }
+
+            #qix-widget .stat-card {
+                padding: 0.375rem 0.5rem;
+                gap: 0.25rem;
+            }
+
+            #qix-widget .stat-label {
+                font-size: 0.625rem;
+            }
+
+            #qix-widget .stat-value {
+                font-size: 0.875rem;
+            }
+
+            #qix-widget .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #qix-widget .game-header {
+                padding: 0.75rem;
+            }
+
+            #qix-widget .game-title {
+                font-size: 1rem;
+                margin-bottom: 0.125rem;
+            }
+
+            #qix-widget .game-subtitle {
+                font-size: 0.625rem;
+            }
+
+            #qix-widget .game-content {
+                padding: 0.5rem;
+            }
+
+            #qix-widget .rules-container {
+                padding: 1rem;
+            }
+
+            #qix-widget .rules-title {
+                font-size: 1rem;
+            }
+
+            #qix-widget .rule-item {
+                padding: 0.5rem;
+                gap: 0.5rem;
+            }
+
+            #qix-widget .rule-icon {
+                font-size: 1rem;
+                width: 1.25rem;
+            }
+
+            #qix-widget .rule-text {
+                font-size: 0.75rem;
+            }
+
+            #qix-widget .start-button {
+                padding: 0.75rem 1.75rem;
+                font-size: 0.875rem;
+            }
+
+            #qix-widget .controls {
+                gap: 0.5rem;
+                margin-top: 1rem;
+            }
+
+            #qix-widget .btn {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.625rem;
+            }
+        }
+    </style>
+
+    <!-- HTML КОНТЕЙНЕР -->
+
+    <div id="qix-widget" class="qix-container">
+        <div class="game-header">
+            <h1 class="game-title">QIX</h1>
+            <p class="game-subtitle">Рисуйте линии и закрашивайте поле</p>
+        </div>
+
+        <div class="game-content">
+            <div class="start-screen" id="startScreen">
+                <div class="start-content">
+                    <div class="rules-container">
+                        <h2 class="rules-title">Правила игры</h2>
+                        <div class="rules-grid">
+                            <div class="rule-item">
+                                <span class="rule-icon">🖱️</span>
+                                <span class="rule-text">Рисуйте линии от границ прямоугольника и закрашенных
+                                    областей</span>
+                            </div>
+                            <div class="rule-item">
+                                <span class="rule-icon">✨</span>
+                                <span class="rule-text">Замкнутые области автоматически закрашиваются с
+                                    изображением</span>
+                            </div>
+                            <div class="rule-item">
+                                <span class="rule-icon">📊</span>
+                                <span class="rule-text">Закрасьте 75% поля, чтобы пройти уровень</span>
+                            </div>
+                            <div class="rule-item">
+                                <span class="rule-icon">⚡</span>
+                                <span class="rule-text">Враг Qix старается перехватить вашу линию!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="start-button" id="startButton">Начать игру</button>
+                </div>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-card">
+                    <span class="stat-label">Уровень</span>
+                    <span class="stat-value" id="level">1</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">❤️</span>
+                    <span class="stat-value" id="lives">3</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Прогресс</span>
+                    <span class="stat-value" id="progress">0%</span>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="game-board">
+                <canvas id="gameCanvas"></canvas>
+            </div>
+
+            <div class="level-complete-message hidden" id="levelComplete">
+                <h2 id="h2EndGame">Уровень пройден!</h2>
+                <p id="levelCompleteText">Отлично! Вы закрасили поле на 75%!</p>
+                <div class="controls">
+                    <button class="btn btn-primary" id="nextLevelBtn">Следующий уровень</button>
+                    <button class="btn btn-secondary" id="restartBtn">Сначала</button>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="undoBtn">Отменить</button>
+                <button class="btn btn-secondary" id="restartGameBtn">Новая игра</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT КОД -->
+    <script>
+        // Конфигурация игры
+        const CONFIG = {
+            CANVAS_WIDTH: 600,
+            CANVAS_HEIGHT: 400,
+            COMPLETION_PERCENT: 75,
+            REWARD_URL: 'https://placekittens.com/200/300',
+            QIX_SPEED: 1.5
+        };
+
+        // Состояние игры
+        const gameState = {
+            gameStarted: false,
+            level: 1,
+            lives: 3,
+            fillPercentage: 0,
+            isDrawing: false,
+            currentPath: [],
+            filledRegions: [],
+            lastPoint: null,
+            lastCollisionTime: 0,
+            collisionCooldown: 500 // миллисекунды
+        };
+
+        // Инициализация элементов DOM
+        const elements = {
+            canvas: document.getElementById('gameCanvas'),
+            startScreen: document.getElementById('startScreen'),
+            startButton: document.getElementById('startButton'),
+            levelDisplay: document.getElementById('level'),
+            livesDisplay: document.getElementById('lives'),
+            progressDisplay: document.getElementById('progress'),
+            progressFill: document.getElementById('progressFill'),
+            levelComplete: document.getElementById('levelComplete'),
+            h2EndGame: document.getElementById('h2EndGame'),
+            levelCompleteText: document.getElementById('levelCompleteText'),
+            nextLevelBtn: document.getElementById('nextLevelBtn'),
+            restartBtn: document.getElementById('restartBtn'),
+            undoBtn: document.getElementById('undoBtn'),
+            restartGameBtn: document.getElementById('restartGameBtn')
+        };
+
+        let ctx = elements.canvas.getContext('2d');
+        let qixEnemy = null;
+        let gameImage = null;
+        let animationId = null;
+
+        // Класс для врага Qix
+        class Qix {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.baseSpeed = CONFIG.QIX_SPEED;
+                this.vx = (Math.random() > 0.5 ? 1 : -1) * this.baseSpeed;
+                this.vy = (Math.random() > 0.5 ? 1 : -1) * this.baseSpeed;
+                this.radius = 8;
+            }
+
+            update() {
+                let nextX = this.x + this.vx;
+                let nextY = this.y + this.vy;
+
+                if (nextX - this.radius < 5 || nextX + this.radius > CONFIG.CANVAS_WIDTH - 5) {
+                    this.vx *= -1;
+                    nextX = this.x + this.vx;
+                }
+                if (nextY - this.radius < 5 || nextY + this.radius > CONFIG.CANVAS_HEIGHT - 5) {
+                    this.vy *= -1;
+                    nextY = this.y + this.vy;
+                }
+
+                const nextPoint = { x: nextX, y: nextY };
+                if (isPointInAnyFilledRegion(nextPoint)) {
+                    this.vx *= -1;
+                    this.vy *= -1;
+                    nextX = this.x + this.vx;
+                    nextY = this.y + this.vy;
+
+                    const fallbackPoint = { x: nextX, y: nextY };
+                    if (isPointInAnyFilledRegion(fallbackPoint)) {
+                        nextX = this.x;
+                        nextY = this.y;
+                    }
+                }
+
+                this.x = Math.max(this.radius + 5, Math.min(CONFIG.CANVAS_WIDTH - this.radius - 5, nextX));
+                this.y = Math.max(this.radius + 5, Math.min(CONFIG.CANVAS_HEIGHT - this.radius - 5, nextY));
+            }
+
+            draw(ctx) {
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(this.x - 3, this.y - 2, 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(this.x + 3, this.y - 2, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            checkCollisionWithPath(path) {
+                for (let point of path) {
+                    const dx = this.x - point.x;
+                    const dy = this.y - point.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < this.radius + 5) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        // Инициализация игры
+        function initGame() {
+            elements.canvas.width = CONFIG.CANVAS_WIDTH;
+            elements.canvas.height = CONFIG.CANVAS_HEIGHT;
+
+            gameState.fillPercentage = 0;
+            gameState.currentPath = [];
+            gameState.filledRegions = [];
+            gameState.isDrawing = false;
+            gameState.lastCollisionTime = 0;
+
+            // Создаём врага с постоянной скоростью
+            qixEnemy = new Qix(CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2);
+
+            loadGameImage();
+            updateStats();
+
+            ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+            drawBorder();
+        }
+
+        // Загрузка изображения игры
+        function loadGameImage() {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                gameImage = img;
+                console.log('Game image loaded successfully:', img.width, 'x', img.height);
+            };
+            img.onerror = () => {
+                console.error('Failed to load game image, using fallback');
+                gameImage = null;
+                // Создаём fallback изображение (цветной квадрат)
+                const canvas = document.createElement('canvas');
+                canvas.width = 200;
+                canvas.height = 300;
+                const c = canvas.getContext('2d');
+                const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8'];
+                for (let i = 0; i < 20; i++) {
+                    c.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+                    c.fillRect(
+                        Math.random() * 200,
+                        Math.random() * 300,
+                        Math.random() * 50 + 20,
+                        Math.random() * 50 + 20
+                    );
+                }
+                gameImage = canvas;
+            };
+            img.src = CONFIG.REWARD_URL + '?t=' + Date.now();
+
+            // Таймаут для загрузки
+            setTimeout(() => {
+                if (!gameImage) {
+                    console.warn('Image loading timeout, using fallback');
+                    img.onerror?.();
+                }
+            }, 5000);
+        }
+
+        // Рисование границы
+        function drawBorder() {
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+        }
+
+        // Начало рисования
+        function startDrawing(e) {
+            if (!gameState.gameStarted) return;
+
+            const rect = elements.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const snap = snapToBoundary({ x, y });
+            gameState.isDrawing = true;
+            gameState.currentPath = [{ x: snap.x, y: snap.y }];
+            gameState.lastPoint = { x: snap.x, y: snap.y };
+        }
+
+        // Рисование линии
+        function draw(e) {
+            if (!gameState.isDrawing || !gameState.gameStarted) return;
+
+            const rect = elements.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const newPoint = { x, y };
+
+            // Проверка коллизии с врагом
+            if (qixEnemy.checkCollisionWithPath([newPoint])) {
+                loseLife();
+                gameState.isDrawing = false;
+                gameState.currentPath = [];
+                redraw();
+                return;
+            }
+
+            gameState.currentPath.push(newPoint);
+            gameState.lastPoint = newPoint;
+
+            redraw();
+        }
+
+        // Завершение рисования
+        function stopDrawing() {
+            if (!gameState.isDrawing) return;
+            gameState.isDrawing = false;
+
+            if (gameState.currentPath.length > 15) {
+                const first = gameState.currentPath[0];
+                const last = gameState.currentPath[gameState.currentPath.length - 1];
+
+                const startSnap = snapToBoundary(first);
+                const endSnap = snapToBoundary(last);
+                gameState.currentPath[0] = startSnap;
+                gameState.currentPath[gameState.currentPath.length - 1] = endSnap;
+                const startInfo = getBoundaryInfo(startSnap);
+                const endInfo = getBoundaryInfo(endSnap);
+
+                if (startInfo && endInfo && canCloseBoundary(startInfo, endInfo)) {
+                    fillClosedRegion(startInfo, endInfo);
+                    updateStats();
+                    checkCompletion();
+                }
+            }
+
+            gameState.currentPath = [];
+            redraw();
+        }
+
+        // Заполнение замкнутой области
+        function fillClosedRegion(startInfo, endInfo) {
+            if (gameState.currentPath.length < 10) return;
+            if (!startInfo || !endInfo) return;
+            if (!canCloseBoundary(startInfo, endInfo)) return;
+
+            const polygonA = buildFilledPolygon(startInfo, endInfo, 'cw');
+            const polygonB = buildFilledPolygon(startInfo, endInfo, 'ccw');
+
+            if (polygonA.length === 0 || polygonB.length === 0) return;
+
+            const qixPoint = { x: qixEnemy.x, y: qixEnemy.y };
+            const qixA = pointInPolygon(qixPoint, polygonA);
+            const qixB = pointInPolygon(qixPoint, polygonB);
+
+            let fillPolygon;
+
+            // Проверяем, какой полигон пересекается с существующими закрашенными областями
+            const aOverlapsExisting = polygonA.length > 0 && gameState.filledRegions.some(region =>
+                polygonsOverlap(polygonA, region)
+            );
+            const bOverlapsExisting = polygonB.length > 0 && gameState.filledRegions.some(region =>
+                polygonsOverlap(polygonB, region)
+            );
+
+            // Считаем приблизительную площадь перекрытия
+            const aOverlapRatio = aOverlapsExisting ? estimateOverlapRatio(polygonA) : 0;
+            const bOverlapRatio = bOverlapsExisting ? estimateOverlapRatio(polygonB) : 0;
+
+            if (qixA === qixB) {
+                // Враг в обоих или ни в одном полигоне
+                // Приоритет: полигон без перекрытия > полигон с меньшим перекрытием > больший полигон
+                const aAreaValid = polygonArea(polygonA);
+                const bAreaValid = polygonArea(polygonB);
+
+                if (aOverlapsExisting && !bOverlapsExisting) {
+                    fillPolygon = polygonB;
+                } else if (!aOverlapsExisting && bOverlapsExisting) {
+                    fillPolygon = polygonA;
+                } else if (aOverlapRatio < bOverlapRatio) {
+                    fillPolygon = polygonA;
+                } else if (bOverlapRatio < aOverlapRatio) {
+                    fillPolygon = polygonB;
+                } else {
+                    // Обе области одинаковые по перекрытию, выбираем большую
+                    fillPolygon = aAreaValid > bAreaValid ? polygonA : polygonB;
+                }
+            } else {
+                // Враг в одном из полигонов, закрашиваем другой
+                // Но если он содержит слишком много существующей заполненной области - выбираем первый
+                fillPolygon = qixA ? polygonB : polygonA;
+
+                // Дополнительная проверка: если выбранный полигон содержит >50% существующей площади
+                const selectedOverlapRatio = fillPolygon === polygonA ? aOverlapRatio : bOverlapRatio;
+                if (selectedOverlapRatio > 0.5) {
+                    // Выбираем альтернативный полигон
+                    fillPolygon = qixA ? polygonA : polygonB;
+                }
+            }
+
+            if (fillPolygon.length === 0) return;
+
+            try {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(fillPolygon[0].x, fillPolygon[0].y);
+                for (let i = 1; i < fillPolygon.length; i++) {
+                    ctx.lineTo(fillPolygon[i].x, fillPolygon[i].y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = '#000';
+                ctx.fill();
+                ctx.restore();
+                console.log({
+                    qixA,
+                    qixB,
+                    areaA: polygonArea(polygonA),
+                    areaB: polygonArea(polygonB),
+                    overlapA: aOverlapRatio,
+                    overlapB: bOverlapRatio,
+                    selected:
+                        fillPolygon === polygonA
+                            ? 'A'
+                            : 'B'
+                });
+                gameState.filledRegions.push(fillPolygon);
+                calculateFillPercentage();
+            } catch (e) {
+                console.error('Error filling region:', e);
+            }
+        }
+
+        function estimateOverlapRatio(polygon) {
+            // Оценивает процент перекрытия полигона с существующими заполненными областями
+            let overlapCount = 0;
+            const sampleSize = Math.min(20, polygon.length);
+            const step = Math.max(1, Math.floor(polygon.length / sampleSize));
+
+            for (let i = 0; i < polygon.length; i += step) {
+                for (let region of gameState.filledRegions) {
+                    if (pointInPolygon(polygon[i], region)) {
+                        overlapCount++;
+                        break;
+                    }
+                }
+            }
+
+            return overlapCount / sampleSize;
+        }
+
+        function polygonsOverlap(polygon1, polygon2) {
+            // Проверяем, есть ли пересечение между двумя полигонами
+            // Проверяем несколько точек из каждого полигона
+            const sampleSize = Math.min(10, polygon1.length);
+            const step = Math.max(1, Math.floor(polygon1.length / sampleSize));
+
+            for (let i = 0; i < polygon1.length; i += step) {
+                if (pointInPolygon(polygon1[i], polygon2)) {
+                    return true;
+                }
+            }
+
+            for (let i = 0; i < polygon2.length; i += step) {
+                if (pointInPolygon(polygon2[i], polygon1)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        function snapToBoundary(point) {
+            const info = getBoundaryInfo(point);
+            return info ? info.projected : point;
+        }
+
+        function getBoundaryInfo(point) {
+            const outer = getOuterBoundaryInfo(point);
+            const filled = getFilledBoundaryInfo(point);
+
+            if (!outer && !filled) {
+                return null;
+            }
+            if (!outer) {
+                return {
+                    type: 'filled',
+                    regionIndex: filled.regionIndex,
+                    segmentIndex: filled.segmentIndex,
+                    projected: filled.projected
+                };
+            }
+            if (!filled) {
+                return { type: 'outer', projected: outer.projected, edge: outer.edge };
+            }
+
+            const distOuter = distance(point, outer.projected);
+            const distFilled = distance(point, filled.projected);
+            return distFilled < distOuter
+                ? {
+                    type: 'filled',
+                    regionIndex: filled.regionIndex,
+                    segmentIndex: filled.segmentIndex,
+                    projected: filled.projected
+                }
+                : { type: 'outer', projected: outer.projected, edge: outer.edge };
+        }
+
+        function isBoundaryPoint(point) {
+            return Boolean(getBoundaryInfo(point));
+        }
+
+        function canCloseBoundary(startInfo, endInfo) {
+            if (!startInfo || !endInfo) return false;
+
+            // Две точки на внешней границе
+            if (startInfo.type === 'outer' && endInfo.type === 'outer') {
+                return true;
+            }
+
+            // Две точки на одной и той же заполненной области
+            if (startInfo.type === 'filled' && endInfo.type === 'filled' &&
+                startInfo.regionIndex === endInfo.regionIndex) {
+                return true;
+            }
+
+            // Одна точка на внешней границе, другая на заполненной области
+            if ((startInfo.type === 'outer' && endInfo.type === 'filled') ||
+                (startInfo.type === 'filled' && endInfo.type === 'outer')) {
+                return true;
+            }
+
+            return false;
+        }
+
+        function getOuterBoundaryInfo(point) {
+            const x = point.x;
+            const y = point.y;
+            const w = CONFIG.CANVAS_WIDTH;
+            const h = CONFIG.CANVAS_HEIGHT;
+            const threshold = 12;
+
+            if (y <= threshold) {
+                return { edge: 'top', projected: { x: Math.max(0, Math.min(w, x)), y: 0 } };
+            }
+            if (x >= w - threshold) {
+                return { edge: 'right', projected: { x: w, y: Math.max(0, Math.min(h, y)) } };
+            }
+            if (y >= h - threshold) {
+                return { edge: 'bottom', projected: { x: Math.max(0, Math.min(w, x)), y: h } };
+            }
+            if (x <= threshold) {
+                return { edge: 'left', projected: { x: 0, y: Math.max(0, Math.min(h, y)) } };
+            }
+
+            return null;
+        }
+
+        function getFilledBoundaryInfo(point) {
+            const threshold = 24;
+
+            for (let regionIndex = 0; regionIndex < gameState.filledRegions.length; regionIndex++) {
+                const region = gameState.filledRegions[regionIndex];
+                for (let i = 0; i < region.length; i++) {
+                    const a = region[i];
+                    const b = region[(i + 1) % region.length];
+                    const projected = projectPointToSegment(point, a, b);
+                    const dist = distance(point, projected);
+                    if (dist <= threshold && isPointOnSegment(projected, a, b, 4)) {
+                        return {
+                            regionIndex,
+                            segmentIndex: i,
+                            projected
+                        };
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        function buildFilledPolygon(startInfo, endInfo, direction) {
+            let ring;
+            const startIsOuter = startInfo.type === 'outer';
+            const endIsOuter = endInfo.type === 'outer';
+            const isMixedBoundary = startIsOuter !== endIsOuter;
+
+            if (startIsOuter && endIsOuter) {
+                // Обе точки на внешней границе
+                ring = getOuterBoundaryRing();
+            } else if (!startIsOuter && !endIsOuter && startInfo.regionIndex === endInfo.regionIndex) {
+                // Обе точки на одной и той же закрашенной области
+                ring = gameState.filledRegions[startInfo.regionIndex].slice();
+            } else if (isMixedBoundary) {
+                // Смешанные границы (одна на закрашенной, одна на внешней)
+                // Используем внешнее кольцо, но добавляем закрашенную область как "дыру"
+                const filledIndex = startInfo.type === 'filled' ? startInfo.regionIndex : endInfo.regionIndex;
+                const filledBoundary = gameState.filledRegions[filledIndex].slice();
+
+                // Создаем расширенное кольцо с дырой
+                ring = buildRingWithHole(getOuterBoundaryRing(), filledBoundary);
+            } else {
+                // Две разные закрашенные области - используем внешнее кольцо
+                ring = getOuterBoundaryRing();
+            }
+
+            const startInsert = insertProjectedPointToRing(ring, startInfo.projected);
+            const ringWithStart = startInsert.ring;
+            const startIndex = startInsert.index;
+
+            const endInsert = insertProjectedPointToRing(ringWithStart, endInfo.projected);
+            const fullRing = endInsert.ring;
+            const endIndex = endInsert.index;
+
+            if (startIndex === -1 || endIndex === -1) {
+                console.warn('Failed to insert boundary points');
+                return gameState.currentPath;
+            }
+
+            return [...gameState.currentPath, ...getRingSegment(fullRing, endIndex, startIndex, direction)];
+        }
+
+        function buildRingWithHole(outerRing, innerRing) {
+            // Создает кольцо с дырой: внешнее кольцо с внутренним кольцом в обратном порядке
+            // Это позволяет корректно закрашивать области между внешней и внутренней границей
+            return [...outerRing, ...innerRing.reverse()];
+        }
+
+        function getOuterBoundaryRing() {
+            const w = CONFIG.CANVAS_WIDTH;
+            const h = CONFIG.CANVAS_HEIGHT;
+            return [
+                { x: 0, y: 0 },
+                { x: w, y: 0 },
+                { x: w, y: h },
+                { x: 0, y: h }
+            ];
+        }
+
+        function insertProjectedPointToRing(ring, projected) {
+            const EPS = 2;
+            for (let i = 0; i < ring.length; i++) {
+                const j = (i + 1) % ring.length;
+                if (isPointOnSegment(projected, ring[i], ring[j], EPS)) {
+                    if (distance(projected, ring[i]) <= EPS) {
+                        return { ring, index: i };
+                    }
+                    if (distance(projected, ring[j]) <= EPS) {
+                        return { ring, index: j };
+                    }
+                    const newRing = [...ring.slice(0, j), projected, ...ring.slice(j)];
+                    return { ring: newRing, index: j };
+                }
+            }
+            return { ring, index: -1 };
+        }
+
+        function getRingSegment(ring, fromIndex, toIndex, direction) {
+            const segment = [{ x: ring[fromIndex].x, y: ring[fromIndex].y }];
+            let idx = fromIndex;
+            while (idx !== toIndex) {
+                idx = direction === 'cw'
+                    ? (idx + 1) % ring.length
+                    : (idx + ring.length - 1) % ring.length;
+                segment.push({ x: ring[idx].x, y: ring[idx].y });
+            }
+            return segment;
+        }
+
+        function isPointOnSegment(point, a, b, threshold = 1) {
+            const cross = (point.y - a.y) * (b.x - a.x) - (point.x - a.x) * (b.y - a.y);
+            if (Math.abs(cross) > threshold) return false;
+
+            const dot = (point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y);
+            if (dot < 0) return false;
+
+            const squaredLength = (b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y);
+            if (dot > squaredLength + threshold) return false;
+
+            return true;
+        }
+
+        function projectPointToSegment(point, a, b) {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const lengthSq = dx * dx + dy * dy;
+
+            if (lengthSq === 0) {
+                return { x: a.x, y: a.y };
+            }
+
+            const t = ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSq;
+            const clamped = Math.max(0, Math.min(1, t));
+            return { x: a.x + dx * clamped, y: a.y + dy * clamped };
+        }
+
+        function distance(a, b) {
+            return Math.hypot(a.x - b.x, a.y - b.y);
+        }
+
+        function pointInPolygon(point, polygon) {
+            let inside = false;
+            for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+                const xi = polygon[i].x;
+                const yi = polygon[i].y;
+                const xj = polygon[j].x;
+                const yj = polygon[j].y;
+
+                const intersect = ((yi > point.y) !== (yj > point.y)) &&
+                    (point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi);
+                if (intersect) {
+                    inside = !inside;
+                }
+            }
+            return inside;
+        }
+
+        function isPointInAnyFilledRegion(point) {
+            for (const region of gameState.filledRegions) {
+                if (pointInPolygon(point, region)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Расчет процента заполнения
+        // function calculateFillPercentage() {
+        //     try {
+        //         const imageData = ctx.getImageData(1, 1, CONFIG.CANVAS_WIDTH - 2, CONFIG.CANVAS_HEIGHT - 2);
+        //         const data = imageData.data;
+        //         let filledPixels = 0;
+        //         const totalPixels = (CONFIG.CANVAS_WIDTH - 2) * (CONFIG.CANVAS_HEIGHT - 2);
+
+        //         // Считаем все пиксели, которые имеют ненулевой альфа-канал (не пусто)
+        //         for (let i = 3; i < data.length; i += 4) {
+        //             const alphaValue = data[i];
+        //             // Если альфа > 0, это заполненный пиксель
+        //             if (alphaValue > 0) {
+        //                 filledPixels++;
+        //             }
+        //         }
+
+        //         gameState.fillPercentage = Math.max(0, Math.round((filledPixels / totalPixels) * 100));
+        //         console.log('Fill percentage:', gameState.fillPercentage, 'Filled pixels:', filledPixels, 'Total pixels:', totalPixels);
+        //     } catch (e) {
+        //         console.error('Error calculating fill percentage:', e);
+        //     }
+        // }
+
+        function calculateFillPercentage() {
+            try {
+                const imageData = ctx.getImageData(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+                const data = imageData.data;
+                let filledPixels = 0;
+                const totalPixels = CONFIG.CANVAS_WIDTH * CONFIG.CANVAS_HEIGHT;
+
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+                    const a = data[i + 3];
+                    if (a > 0 && r === 0 && g === 0 && b === 0) {
+                        filledPixels++;
+                    }
+                }
+
+                gameState.fillPercentage = Math.min(100, Math.round((filledPixels / totalPixels) * 100));
+            } catch (e) {
+                console.error('Error calculating fill percentage:', e);
+                let totalArea = 0;
+                for (const region of gameState.filledRegions) {
+                    totalArea += polygonArea(region);
+                }
+                const fieldArea = CONFIG.CANVAS_WIDTH * CONFIG.CANVAS_HEIGHT;
+                gameState.fillPercentage = Math.min(100, Math.round((totalArea / fieldArea) * 100));
+            }
+        }
+
+        function polygonArea(points) {
+            let area = 0;
+
+            for (let i = 0; i < points.length; i++) {
+                const j = (i + 1) % points.length;
+
+                area += points[i].x * points[j].y;
+                area -= points[j].x * points[i].y;
+            }
+
+            return Math.abs(area) / 2;
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            elements.levelDisplay.textContent = gameState.level;
+            elements.livesDisplay.textContent = gameState.lives;
+            elements.progressDisplay.textContent = gameState.fillPercentage + '%';
+            elements.progressFill.style.width = gameState.fillPercentage + '%';
+        }
+
+        // Проверка завершения уровня
+        function checkCompletion() {
+            if (gameState.fillPercentage >= CONFIG.COMPLETION_PERCENT) {
+                completeLevel();
+            }
+        }
+
+        // Завершение уровня
+        function completeLevel() {
+            gameState.gameStarted = false;
+            elements.levelCompleteText.textContent = `Уровень ${gameState.level} пройден! Заполнено ${gameState.fillPercentage}%`;
+            elements.levelComplete.classList.remove('hidden');
+        }
+
+        // Потеря жизни
+        function loseLife() {
+            const currentTime = Date.now();
+            // Проверяем cooldown чтобы не терять несколько жизней за один удар
+            if (currentTime - gameState.lastCollisionTime < gameState.collisionCooldown) {
+                return;
+            }
+
+            gameState.lastCollisionTime = currentTime;
+
+            if (gameState.lives > 0) {
+                gameState.lives--;
+                updateStats();
+
+                // Показываем визуальный эффект
+                const oldStrokeStyle = ctx.strokeStyle;
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(5, 5, CONFIG.CANVAS_WIDTH - 10, CONFIG.CANVAS_HEIGHT - 10);
+                ctx.strokeStyle = oldStrokeStyle;
+
+                if (gameState.lives <= 0) {
+                    gameState.gameStarted = false;
+                    elements.h2EndGame.textContent = 'Ты проиграл :(';
+                    elements.levelCompleteText.textContent = 'Game Over! Враг Qix перехватил вашу линию!';
+                    elements.levelComplete.classList.remove('hidden');
+                    elements.restartBtn.classList.add('hidden');
+                    elements.nextLevelBtn.textContent = 'Новая игра';
+                }
+            }
+        }
+
+        // Следующий уровень
+        function nextLevel() {
+            // Проверяем, это Game Over или нормальное завершение уровня
+            if (elements.nextLevelBtn.textContent === 'Новая игра') {
+                // Это был Game Over
+                restartGame();
+            } else {
+                // Нормальное завершение уровня
+                elements.h2EndGame.textContent = 'Уровень пройден!';
+                gameState.level++;
+                gameState.lives = 3;
+                elements.restartBtn.classList.remove('hidden');
+                elements.levelComplete.classList.add('hidden');
+                elements.nextLevelBtn.textContent = 'Следующий уровень';
+                initGame();
+                startGameSession();
+            }
+        }
+
+        // Начало новой игры
+        function restartGame() {
+            gameState.level = 1;
+            gameState.lives = 3;
+            elements.levelComplete.classList.add('hidden');
+            elements.restartBtn.classList.remove('hidden');
+            elements.h2EndGame.textContent = 'Уровень пройден!';
+            elements.nextLevelBtn.textContent = 'Следующий уровень';
+            elements.startScreen.classList.remove('hidden');
+            gameState.gameStarted = false;
+        }
+
+        // Начало сессии игры
+        function startGameSession() {
+            gameState.gameStarted = true;
+            elements.startScreen.classList.add('hidden');
+        }
+
+        // Перерисовка
+        function redraw() {
+            ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+            drawBorder();
+
+            // Перерисовываем все заполненные регионы
+            for (let region of gameState.filledRegions) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(region[0].x, region[0].y);
+                for (let i = 1; i < region.length; i++) {
+                    ctx.lineTo(region[i].x, region[i].y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = '#000';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Рисование текущей линии
+            if (gameState.currentPath.length > 0) {
+                ctx.strokeStyle = '#2563eb';
+                ctx.lineWidth = 3;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(gameState.currentPath[0].x, gameState.currentPath[0].y);
+                for (let i = 1; i < gameState.currentPath.length; i++) {
+                    ctx.lineTo(gameState.currentPath[i].x, gameState.currentPath[i].y);
+                }
+                ctx.stroke();
+            }
+
+            // Рисование врага и проверка коллизий
+            if (gameState.gameStarted) {
+                qixEnemy.update();
+
+                // Проверка столкновения врага с границей
+                checkQixCollisionsWithBorder();
+
+                // Проверка столкновения врага с уже нарисованными линиями
+                checkQixCollisionsWithPaths();
+
+                qixEnemy.draw(ctx);
+            }
+        }
+
+        // Основной игровой цикл
+        function gameLoop() {
+            if (gameState.gameStarted) {
+                redraw();
+            }
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // Проверка столкновения врага с границей
+        function checkQixCollisionsWithBorder() {
+            const borderWidth = 5;
+            const radius = qixEnemy.radius;
+
+            // Проверка столкновения с границами
+            if (qixEnemy.x - radius < borderWidth ||
+                qixEnemy.x + radius > CONFIG.CANVAS_WIDTH - borderWidth) {
+                // Столкнулся с линией врага
+                loseLife();
+            }
+
+            if (qixEnemy.y - radius < borderWidth ||
+                qixEnemy.y + radius > CONFIG.CANVAS_HEIGHT - borderWidth) {
+                // Столкнулся с линией врага
+                loseLife();
+            }
+        }
+
+        // Проверка столкновения врага с уже нарисованными путями
+        function checkQixCollisionsWithPaths() {
+            if (gameState.currentPath.length > 0) {
+                if (qixEnemy.checkCollisionWithPath(gameState.currentPath)) {
+                    loseLife();
+                }
+            }
+        }
+
+        // Обработчики событий
+        elements.canvas.addEventListener('mousedown', startDrawing);
+        elements.canvas.addEventListener('mousemove', draw);
+        elements.canvas.addEventListener('mouseup', stopDrawing);
+        elements.canvas.addEventListener('mouseleave', stopDrawing);
+
+        // Touch события
+        elements.canvas.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            startDrawing({
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+        });
+
+        elements.canvas.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            draw({
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+        });
+
+        elements.canvas.addEventListener('touchend', stopDrawing);
+
+        elements.startButton.addEventListener('click', () => {
+            initGame();
+            startGameSession();
+            gameLoop();
+        });
+
+        elements.nextLevelBtn.addEventListener('click', nextLevel);
+        elements.restartBtn.addEventListener('click', restartGame);
+        elements.restartGameBtn.addEventListener('click', restartGame);
+
+        elements.undoBtn.addEventListener('click', () => {
+            if (gameState.filledRegions.length > 0 && gameState.gameStarted) {
+                gameState.filledRegions.pop();
+
+                // Перерисовываем весь канвас заново
+                ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+                drawBorder();
+
+                // Перерисовываем все оставшиеся заполненные регионы
+                for (let region of gameState.filledRegions) {
+                    if (gameImage) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(region[0].x, region[0].y);
+                        for (let i = 1; i < region.length; i++) {
+                            ctx.lineTo(region[i].x, region[i].y);
+                        }
+                        ctx.closePath();
+                        ctx.clip();
+
+                        // Отрисовываем изображение один раз, растягивая его под размеры холста
+                        ctx.drawImage(gameImage, 0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+
+                        ctx.restore();
+                    }
+                }
+
+                calculateFillPercentage();
+                updateStats();
+            }
+        });
+
+        // Инициализация при загрузке
+        window.addEventListener('DOMContentLoaded', () => {
+            initGame();
+        });
+    </script>
+
+</body>
+
+</html>
