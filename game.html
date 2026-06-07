@@ -1,1276 +1,1518 @@
+<!-- СТИЛИ -->
 <style>
-    body {
-        margin: 0;
-        padding: 1rem;
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-        min-height: 100vh;
+  /* Контейнер игры */
+  .qix-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0;
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    overflow: hidden;
+    position: relative;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    border: 1px solid #e5e7eb;
+  }
+
+  .start-screen p {
+    align-self: center;
+  }
+
+  .rule-navigation {
+    padding-left: 80px;
+  }
+
+  .rule-text,
+  .rule-item {
+    align-self: center;
+  }
+
+  /* Заголовок */
+  #qix-widget .game-header {
+    background: linear-gradient(135deg, #2563eb, #4f8dff);
+    color: #ffffff;
+    padding: 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #qix-widget .game-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    animation: qix-rotate 20s linear infinite;
+  }
+
+  @keyframes qix-rotate {
+    from {
+      transform: rotate(0deg);
     }
 
-    /* Контейнер игры */
-    .qix-container {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 0;
-        background: #fff;
-        border-radius: 1rem;
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-        overflow: hidden;
-        position: relative;
-        -webkit-touch-callout: none;
-        -webkit-user-select: none;
-        user-select: none;
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  #qix-widget .game-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  #qix-widget .game-subtitle {
+    font-size: 0.875rem;
+    opacity: 0.9;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Игровое поле */
+  #qix-widget .game-content {
+    padding: 1rem;
+    background: #ffffff;
+    min-height: 500px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Статистика */
+  #qix-widget .stats-container {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #qix-widget .stat-card {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: linear-gradient(135deg, #ffffff, #f8fafc);
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  }
+
+  #qix-widget .stat-label {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    font-weight: 600;
+  }
+
+  #qix-widget .stat-value {
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #2563eb;
+  }
+
+  /* Canvas — игровое поле */
+  #qix-widget #game-canvas {
+    display: block;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
+    border: 2px solid rgba(37, 99, 235, 0.20);
+    cursor: none;
+    background: #1e293b;
+  }
+
+  /* Кнопки управления */
+  #qix-widget .controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  #qix-widget .btn {
+    padding: 0.625rem 1rem;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.01em;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #qix-widget .btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  #qix-widget .btn-primary {
+    background: linear-gradient(135deg, #2563eb, #4f8dff);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.20);
+  }
+
+  #qix-widget .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.24);
+  }
+
+  #qix-widget .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  #qix-widget .btn-secondary {
+    background: #eef2ff;
+    color: #1f2937;
+    border: 1px solid #2563eb;
+  }
+
+  #qix-widget .btn-secondary:hover {
+    background: #dbeafe;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+  }
+
+  #qix-widget .btn-secondary:active {
+    background: #2563eb;
+    color: white;
+  }
+
+  /* Стартовый экран */
+  #qix-widget .start-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    min-height: 500px;
+  }
+
+  #qix-widget .start-content {
+    flex: 1;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    overflow-y: auto;
+  }
+
+  #qix-widget .rules-container {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    margin-bottom: 1.5rem;
+    max-width: 500px;
+    width: 100%;
+  }
+
+  #qix-widget .rules-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1.25rem;
+    text-align: center;
+    position: relative;
+  }
+
+  #qix-widget .rules-title::after {
+    content: '';
+    position: absolute;
+    bottom: -0.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, #2563eb 0%, #4f8dff 100%);
+    border-radius: 999px;
+  }
+
+  #qix-widget .rules-grid {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  #qix-widget .rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+  }
+
+  #qix-widget .rule-icon {
+    font-size: 1.25rem;
+    width: 1.75rem;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  #qix-widget .rule-text {
+    flex: 1;
+    color: #4b5563;
+    line-height: 1.4;
+    font-size: 0.875rem;
+  }
+
+  #qix-widget .start-button {
+    padding: 0.875rem 2.5rem;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #2563eb, #4f8dff);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.20);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #qix-widget .start-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.24);
+  }
+
+  #qix-widget .start-button:active {
+    transform: scale(0.98);
+  }
+
+  /* Экран победы / поражения */
+  #qix-widget .modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
     }
 
-    /* Заголовок */
-    #qix-widget .game-header {
-        background: linear-gradient(135deg, #2563eb 0%, #4f8dff 100%);
-        color: white;
-        padding: 1.5rem;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
+    to {
+      opacity: 1;
+    }
+  }
+
+  #qix-widget .modal-content {
+    background: #ffffff;
+    border-radius: 1rem;
+    padding: 2rem;
+    width: 90%;
+    max-width: 340px;
+    text-align: center;
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.15);
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
     }
 
-    #qix-widget .game-header::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        right: -50%;
-        width: 200%;
-        height: 200%;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-        animation: qix-rotate 20s linear infinite;
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
+  }
 
-    @keyframes qix-rotate {
-        from {
-            transform: rotate(0deg);
-        }
+  #qix-widget .modal-icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+  }
 
-        to {
-            transform: rotate(360deg);
-        }
-    }
+  #qix-widget .modal-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2563eb;
+    margin-bottom: 0.5rem;
+  }
 
-    #qix-widget .game-title {
-        font-size: 1.5rem;
-        font-weight: 700;
-        margin-bottom: 0.25rem;
-        position: relative;
-        z-index: 1;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
+  #qix-widget .modal-title.lose {
+    color: #dc2626;
+  }
 
-    #qix-widget .game-subtitle {
-        font-size: 0.875rem;
-        opacity: 0.9;
-        position: relative;
-        z-index: 1;
-    }
+  #qix-widget .modal-subtitle {
+    color: #9ca3af;
+    font-size: 0.875rem;
+    margin-bottom: 1.25rem;
+  }
 
-    /* Игровое поле */
-    #qix-widget .game-content {
-        padding: 1rem;
-        background: #ffffff;
-        position: relative;
-    }
+  #qix-widget .win-stats {
+    background: #f8fafc;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    text-align: left;
+  }
 
-    /* Статистика */
+  #qix-widget .win-stat-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  #qix-widget .win-stat-row:last-child {
+    margin-bottom: 0;
+  }
+
+  #qix-widget .win-stat-label {
+    color: #9ca3af;
+  }
+
+  #qix-widget .win-stat-value {
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  /* Мобильные стрелки управления */
+  #qix-widget .mobile-controls {
+    display: none;
+    margin-top: 1rem;
+    gap: 0.25rem;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #qix-widget .mobile-row {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  #qix-widget .dpad-btn {
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, #2563eb, #4f8dff);
+    border: none;
+    border-radius: 10px;
+    font-size: 1.25rem;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    transition: all 0.1s ease;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #qix-widget .dpad-btn:active {
+    transform: scale(0.93);
+    box-shadow: none;
+  }
+
+  #qix-widget .dpad-spacer {
+    width: 52px;
+    height: 52px;
+  }
+
+  #qix-widget .hidden {
+    display: none !important;
+  }
+
+  /* Адаптивность */
+  @media (max-width: 600px) {
     #qix-widget .stats-container {
-        display: flex;
-        justify-content: center;
-        gap: 0.75rem;
-        margin-bottom: 1rem;
-        padding: 0.75rem;
-        background: rgba(255, 255, 255, 0.8);
-        border-radius: 0.75rem;
-        backdrop-filter: blur(10px);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-        flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.5rem;
     }
 
     #qix-widget .stat-card {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 0.75rem;
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-        border-radius: 0.5rem;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-        border: 1px solid #e2e8f0;
+      padding: 0.375rem 0.5rem;
+      gap: 0.25rem;
     }
 
     #qix-widget .stat-label {
-        font-size: 0.75rem;
-        color: #9ca3af;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+      font-size: 0.625rem;
     }
 
     #qix-widget .stat-value {
-        font-size: 1rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        color: #2563eb;
+      font-size: 0.875rem;
     }
 
-    /* Игровое поле canvas */
-    #qix-widget .game-board {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin-bottom: 1.5rem;
-        position: relative;
+    #qix-widget .mobile-controls {
+      display: flex;
     }
 
-    #qix-widget canvas {
-        border: 2px solid #2563eb;
-        border-radius: 0.5rem;
-        background: #1e293b;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
-        cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6" fill="none" stroke="%23ff6b35" stroke-width="2"/><line x1="16" y1="6" x2="16" y2="26" stroke="%23ff6b35" stroke-width="1"/><line x1="6" y1="16" x2="26" y2="16" stroke="%23ff6b35" stroke-width="1"/></svg>') 16 16, crosshair;
-        display: block;
-        max-width: 100%;
-        height: auto;
+    #qix-widget .game-header {
+      padding: 1rem;
     }
 
-    /* Прогресс бар */
-    #qix-widget .progress-bar {
-        width: 100%;
-        height: 8px;
-        background: #e5e7eb;
-        border-radius: 4px;
-        overflow: hidden;
-        margin-bottom: 1rem;
+    #qix-widget .game-title {
+      font-size: 1.25rem;
     }
 
-    #qix-widget .progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #2563eb 0%, #4f8dff 100%);
-        border-radius: 4px;
-        transition: width 0.3s ease;
-        width: 0%;
+    #qix-widget .game-subtitle {
+      font-size: 0.75rem;
     }
-
-    /* Кнопки управления */
-    #qix-widget .controls {
-        display: flex;
-        justify-content: center;
-        gap: 0.75rem;
-        margin-top: 1.5rem;
-        flex-wrap: wrap;
-    }
-
-    #qix-widget .btn {
-        padding: 0.75rem 1.5rem;
-        border: none;
-        border-radius: 10px;
-        font-size: 0.875rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-transform: none;
-        letter-spacing: 0;
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    #qix-widget .btn-primary {
-        background: linear-gradient(135deg, #2563eb 0%, #4f8dff 100%);
-        color: white;
-        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.20);
-    }
-
-    #qix-widget .btn-primary:active {
-        transform: scale(0.98);
-    }
-
-    #qix-widget .btn-secondary {
-        background: #eef2ff;
-        color: #1f2937;
-        border: 1px solid #2563eb;
-    }
-
-    #qix-widget .btn-secondary:active {
-        background: #dbeafe;
-    }
-
-    /* Экран начала игры */
-    #qix-widget .start-screen {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: white;
-        display: flex;
-        flex-direction: column;
-        z-index: 1000;
-        min-height: 400px;
-    }
-
-    #qix-widget .start-content {
-        flex: 1;
-        padding: 1.5rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-start;
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        overflow-y: auto;
-    }
-
-    #qix-widget .rules-container {
-        background: white;
-        padding: 1.5rem;
-        border-radius: 1rem;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-        margin-bottom: 1.5rem;
-        max-width: 500px;
-        width: 100%;
-    }
-
-    #qix-widget .rules-title {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: #1f2937;
-        margin-bottom: 1.25rem;
-        text-align: center;
-        position: relative;
-    }
-
-    #qix-widget .rules-title::after {
-        content: '';
-        position: absolute;
-        bottom: -0.5rem;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 40px;
-        height: 2px;
-        background: linear-gradient(90deg, #2563eb 0%, #4f8dff 100%);
-        border-radius: 999px;
-    }
-
-    #qix-widget .rules-grid {
-        display: grid;
-        gap: 0.75rem;
-        margin-top: 1.25rem;
-    }
-
-    #qix-widget .rule-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.75rem;
-        padding: 0.75rem;
-        background: #f9fafb;
-        border-radius: 0.5rem;
-        transition: all 0.3s ease;
-        border: 1px solid #e5e7eb;
-    }
-
-    #qix-widget .rule-icon {
-        font-size: 1.25rem;
-        width: 1.75rem;
-        text-align: center;
-        flex-shrink: 0;
-    }
-
-    #qix-widget .rule-text {
-        flex: 1;
-        color: #4b5563;
-        line-height: 1.4;
-        font-size: 0.875rem;
-    }
-
-    #qix-widget .start-button {
-        padding: 0.875rem 2.5rem;
-        font-size: 1rem;
-        background: linear-gradient(135deg, #2563eb 0%, #4f8dff 100%);
-        color: white;
-        border: none;
-        border-radius: 10px;
-        cursor: pointer;
-        font-weight: 600;
-        transition: all 0.3s ease;
-        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.20);
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    #qix-widget .start-button:active {
-        transform: scale(0.98);
-    }
-
-    /* Сообщение об окончании уровня */
-    #qix-widget .level-complete-message {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background: white;
-        padding: 2rem;
-        border-radius: 1rem;
-        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
-        text-align: center;
-        z-index: 2000;
-        width: 90%;
-        max-width: 350px;
-        border: 1px solid rgba(37, 99, 235, 0.25);
-    }
-
-    #qix-widget .level-complete-message h2 {
-        font-size: 1.5rem;
-        color: #2563eb;
-        margin-bottom: 0.75rem;
-    }
-
-    #qix-widget .level-complete-message p {
-        color: #9ca3af;
-        margin-bottom: 1.5rem;
-        font-size: 0.875rem;
-    }
-
-    #qix-widget .hidden {
-        display: none !important;
-    }
-
-    /* Адаптивность для планшетов */
-    @media (max-width: 768px) {
-        #qix-widget .game-header {
-            padding: 1rem;
-        }
-
-        #qix-widget .game-title {
-            font-size: 1.25rem;
-        }
-
-        #qix-widget .game-subtitle {
-            font-size: 0.75rem;
-        }
-
-        #qix-widget .game-content {
-            padding: 0.75rem;
-        }
-
-        #qix-widget .stats-container {
-            gap: 0.5rem;
-            padding: 0.5rem;
-            margin-bottom: 0.75rem;
-        }
-
-        #qix-widget .stat-card {
-            padding: 0.375rem 0.5rem;
-            gap: 0.25rem;
-        }
-
-        #qix-widget .stat-label {
-            font-size: 0.625rem;
-        }
-
-        #qix-widget .stat-value {
-            font-size: 0.875rem;
-        }
-
-        #qix-widget .btn {
-            padding: 0.5rem 1rem;
-            font-size: 0.75rem;
-        }
-    }
-
-    @media (max-width: 480px) {
-        #qix-widget .game-header {
-            padding: 0.75rem;
-        }
-
-        #qix-widget .game-title {
-            font-size: 1rem;
-            margin-bottom: 0.125rem;
-        }
-
-        #qix-widget .game-subtitle {
-            font-size: 0.625rem;
-        }
-
-        #qix-widget .game-content {
-            padding: 0.5rem;
-        }
-
-        #qix-widget .rules-container {
-            padding: 1rem;
-        }
-
-        #qix-widget .rules-title {
-            font-size: 1rem;
-        }
-
-        #qix-widget .rule-item {
-            padding: 0.5rem;
-            gap: 0.5rem;
-        }
-
-        #qix-widget .rule-icon {
-            font-size: 1rem;
-            width: 1.25rem;
-        }
-
-        #qix-widget .rule-text {
-            font-size: 0.75rem;
-        }
-
-        #qix-widget .start-button {
-            padding: 0.75rem 1.75rem;
-            font-size: 0.875rem;
-        }
-
-        #qix-widget .controls {
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-
-        #qix-widget .btn {
-            padding: 0.5rem 0.75rem;
-            font-size: 0.625rem;
-        }
-    }
+  }
 </style>
 
-<div id="qix-widget" class="qix-container">
-    <div class="game-header">
-        <h1 class="game-title">QIX</h1>
-        <p class="game-subtitle">Рисуйте линии и закрашивайте поле</p>
+<!-- HTML КОНТЕЙНЕР -->
+
+<div id="qix-widget" class="qix-container" tabindex="-1">
+  <div class="game-header">
+    <h1 class="game-title">Qix</h1>
+    <p class="game-subtitle">Захвати территорию, избегай врага</p>
+  </div>
+
+  <div class="game-content">
+    <!-- Статистика -->
+    <div class="stats-container">
+      <div class="stat-card">
+        <span class="stat-label">Уровень:</span>
+        <span id="qix-level" class="stat-value">1</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Захвачено:</span>
+        <span id="qix-fill" class="stat-value">0%</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Жизни:</span>
+        <span id="qix-lives" class="stat-value">❤️❤️❤️</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Счёт:</span>
+        <span id="qix-score" class="stat-value">0</span>
+      </div>
     </div>
 
-    <div class="game-content">
-        <div class="start-screen" id="startScreen">
-            <div class="start-content">
-                <div class="rules-container">
-                    <h2 class="rules-title">Правила игры</h2>
-                    <div class="rules-grid">
-                        <div class="rule-item">
-                            <span class="rule-icon">🖱️</span>
-                            <span class="rule-text">Рисуйте линии от границ прямоугольника и закрашенных
-                                областей</span>
-                        </div>
-                        <div class="rule-item">
-                            <span class="rule-icon">✨</span>
-                            <span class="rule-text">Замкнутые области автоматически заполняются паттерном</span>
-                        </div>
-                        <div class="rule-item">
-                            <span class="rule-icon">📊</span>
-                            <span class="rule-text">Закрасьте 75% поля, чтобы пройти уровень</span>
-                        </div>
-                        <div class="rule-item">
-                            <span class="rule-icon">⚡</span>
-                            <span class="rule-text">Враг Qix ускоряется на каждом новом уровне!</span>
-                        </div>
-                    </div>
-                </div>
-                <button class="start-button" id="startButton">Начать игру</button>
-            </div>
-        </div>
+    <!-- Игровой холст -->
+    <canvas id="game-canvas"></canvas>
 
-        <div class="stats-container">
-            <div class="stat-card">
-                <span class="stat-label">Уровень</span>
-                <span class="stat-value" id="level">1</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">❤️</span>
-                <span class="stat-value" id="lives">3</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">Прогресс</span>
-                <span class="stat-value" id="progress">0%</span>
-            </div>
-        </div>
-
-        <div class="progress-bar">
-            <div class="progress-fill" id="progressFill"></div>
-        </div>
-
-        <div class="game-board">
-            <canvas id="gameCanvas"></canvas>
-        </div>
-
-        <div class="level-complete-message hidden" id="levelComplete">
-            <h2 id="h2EndGame">Уровень пройден!</h2>
-            <p id="levelCompleteText">Отлично! Вы закрасили поле на 75%!</p>
-            <div class="controls">
-                <button class="btn btn-primary" id="nextLevelBtn">Следующий уровень</button>
-                <button class="btn btn-secondary" id="restartBtn">Сначала</button>
-            </div>
-        </div>
-
-        <div class="controls">
-            <button class="btn btn-primary" id="undoBtn">Отменить</button>
-            <button class="btn btn-secondary" id="restartGameBtn">Новая игра</button>
-        </div>
+    <!-- Мобильные кнопки управления -->
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="mobile-row">
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" id="btn-up">▲</button>
+        <div class="dpad-spacer"></div>
+      </div>
+      <div class="mobile-row">
+        <button class="dpad-btn" id="btn-left">◀</button>
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" id="btn-right">▶</button>
+      </div>
+      <div class="mobile-row">
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" id="btn-down">▼</button>
+        <div class="dpad-spacer"></div>
+      </div>
     </div>
+
+    <!-- Кнопки управления -->
+    <div class="controls">
+      <button id="qix-new-game" class="btn btn-primary">Новая игра</button>
+      <button id="qix-pause" class="btn btn-secondary">Пауза</button>
+    </div>
+
+    <!-- Стартовый экран -->
+    <div id="qix-start-screen" class="start-screen">
+      <p>Для лучшего игрового опыта рекомендуем перед началом игры включить программу обхода блокировок 🌐</p>
+      <div class="start-content">
+        <div class="rules-container">
+          <h3 class="rules-title">Правила игры</h3>
+          <div class="rules-grid">
+            <div class="rule-item">
+              <span class="rule-icon">🎯</span>
+              <span class="rule-text">Захватите 75% поля, прокладывая линии от границы до границы</span>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">⬆️⬇️⬅️➡️</span>
+              <span class="rule-text rule-navigation">Управление — стрелки на клавиатуре</span>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">👾</span>
+              <span class="rule-text">Враг движется внутри свободной зоны. Касание линии или вашего тела = смерть</span>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">🚀</span>
+              <span class="rule-text">С каждым уровнем враг ускоряется. У вас 3 жизни</span>
+            </div>
+          </div>
+        </div>
+        <button id="qix-start-btn" class="start-button">Начать игру</button>
+      </div>
+    </div>
+
+    <!-- Модальное окно победы / поражения -->
+    <div id="qix-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div id="qix-modal-icon" class="modal-icon">🎉</div>
+        <h2 id="qix-modal-title" class="modal-title">Уровень пройден!</h2>
+        <p id="qix-modal-subtitle" class="modal-subtitle">Отличная работа!</p>
+        <div class="win-stats">
+          <div class="win-stat-row">
+            <span class="win-stat-label">Уровень:</span>
+            <span id="qix-modal-level" class="win-stat-value">1</span>
+          </div>
+          <div class="win-stat-row">
+            <span class="win-stat-label">Захвачено:</span>
+            <span id="qix-modal-fill" class="win-stat-value">0%</span>
+          </div>
+          <div class="win-stat-row">
+            <span class="win-stat-label">Счёт:</span>
+            <span id="qix-modal-score" class="win-stat-value">0</span>
+          </div>
+        </div>
+        <button id="qix-modal-btn" class="btn btn-primary" style="width:100%">Продолжить</button>
+      </div>
+    </div>
+  </div>
 </div>
 
+<!-- СКРИПТ -->
 <script>
+  (() => {
+    // Ожидаем готовности DOM перед инициализацией
+    function setupGame() {
+      function initializeGame() {
+        (function () {
 
-    // Приводит полигон к ориентации по часовой стрелке (CW)
-    function toClockwise(points) {
-        let area = 0;
-        for (let i = 0; i < points.length; i++) {
-            const j = (i + 1) % points.length;
-            area += points[i].x * points[j].y - points[j].x * points[i].y;
-        }
-        if (area < 0) return points.slice(); // уже CW
-        return points.slice().reverse();     // меняем направление
-    }
+          // =============================================
+          // КОНСТАНТЫ И НАСТРОЙКИ
+          // =============================================
 
-    // Приводит полигон к ориентации против часовой стрелки (CCW)
-    function toCounterClockwise(points) {
-        let area = 0;
-        for (let i = 0; i < points.length; i++) {
-            const j = (i + 1) % points.length;
-            area += points[i].x * points[j].y - points[j].x * points[i].y;
-        }
-        if (area > 0) return points.slice();
-        return points.slice().reverse();
-    }
+          const CELL = 12;          // Размер одной клетки в пикселях
+          const COLS = 60;          // Ширина поля в клетках
+          const ROWS = 40;          // Высота поля в клетках
+          const TARGET_FILL = 0.75;   // Цель: захватить 75% поля
+          const MAX_LIVES = 3;      // Количество жизней
 
-    // Конфигурация игры
-    const CONFIG = {
-        CANVAS_WIDTH: 604,
-        CANVAS_HEIGHT: 404,
-        COMPLETION_PERCENT: 75,
-        BASE_QIX_SPEED: 1.5,
-        QIX_SPEED_STEP: 0.5,
-        // SVG Строка для создания бесшовного паттерна
-        SVG_STRING: `<svg width="64px" height="64px" viewBox="0 0 1024 1024" class="icon" version="1.1" xmlns="http://www.w3.org/2000/svg" fill="#000000"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M177.58779 8.244911A590.951062 590.951062 0 0 0 6.101524 425.290148c0 327.429494 265.441436 592.897229 592.897229 592.897229a591.003661 591.003661 0 0 0 417.097836-171.486266z" fill="#BFD94F"></path><path d="M598.998753 1023.999579A598.512185 598.512185 0 0 1 173.44561 4.15533L177.56149 0l846.727411 846.714261-4.15533 4.076431A596.855313 596.855313 0 0 1 598.998753 1023.999579zM177.627239 16.502972c-106.907702 110.142548-165.687214 255.10571-165.687213 408.787176 0 323.708106 263.363771 587.071877 587.085027 587.071877 153.707765 0 298.644628-58.792661 408.774025-165.687214z" fill="#541018"></path><path d="M215.840497 50.837045A530.97492 530.97492 0 0 0 61.790837 425.500544c0 294.160553 238.45809 532.631793 532.631793 532.631793a530.922321 530.922321 0 0 0 374.650349-154.049659z" fill="#FF667C"></path><path d="M594.42263 964.602028A539.140933 539.140933 0 0 1 211.238074 46.287222l4.576123-4.615573 4.602423 4.589273L978.251525 804.108977l-4.615572 4.602423a535.879788 535.879788 0 0 1-379.213323 155.890628zM215.893096 60.04189A522.861507 522.861507 0 0 0 68.260528 425.500544c0 290.123571 236.03853 526.162101 526.162102 526.162102a522.887806 522.887806 0 0 0 365.458654-147.632568z" fill="#541018"></path><path d="M811.340245 770.762267a22.893765 12.886783 68.67 1 0 24.0081-9.374851 22.893765 12.886783 68.67 1 0-24.0081 9.374851Z" fill="#541018"></path><path d="M717.51293 812.742829a22.893765 12.886783 82.7 1 0 25.564657-3.274908 22.893765 12.886783 82.7 1 0-25.564657 3.274908Z" fill="#541018"></path><path d="M610.399611 827.094791a22.893765 12.886783 90 1 0 25.773567 0 22.893765 12.886783 90 1 0-25.773567 0Z" fill="#541018"></path><path d="M492.537997 842.483896a12.886783 22.893765 12.19 1 0 9.668229-44.755147 12.886783 22.893765 12.19 1 0-9.668229 44.755147Z" fill="#541018"></path><path d="M367.808157 793.053757a12.886783 22.893765 27.71 1 0 21.291044-40.536272 12.886783 22.893765 27.71 1 0-21.291044 40.536272Z" fill="#541018"></path><path d="M260.818457 703.198226a12.886783 22.893765 45 1 0 32.376673-32.376673 12.886783 22.893765 45 1 0-32.376673 32.376673Z" fill="#541018"></path><path d="M193.69488 594.817833a12.886783 22.893765 60 1 0 39.653164-22.893765 12.886783 22.893765 60 1 0-39.653164 22.893765Z" fill="#541018"></path><path d="M158.65266 465.376347a12.886783 22.893765 87.12 1 0 45.729698-2.300563 12.886783 22.893765 87.12 1 0-45.729698 2.300563Z" fill="#541018"></path><path d="M183.514105 348.237211a22.893765 12.886783 2.9 1 0 1.30396-25.74056 22.893765 12.886783 2.9 1 0-1.30396 25.74056Z" fill="#541018"></path><path d="M218.681591 233.92251a22.893765 12.886783 12.19 1 0 5.442197-25.192444 22.893765 12.886783 12.19 1 0-5.442197 25.192444Z" fill="#541018"></path></g></svg>`
-    };
+          // Состояния клеток
+          const CELL_FREE = 0;    // Свободная зона (враг ходит здесь)
+          const CELL_CAPTURED = 1;    // Захваченная территория
+          const CELL_TRAIL = 2;    // Текущая прокладываемая линия
 
-    // Состояние игры
-    const gameState = {
-        gameStarted: false,
-        level: 1,
-        lives: 3,
-        fillPercentage: 0,
-        isDrawing: false,
-        currentPath: [],
-        filledRegions: [],
-        lastPoint: null,
-        lastCollisionTime: 0,
-        collisionCooldown: 500
-    };
+          // =============================================
+          // СОСТОЯНИЕ ИГРЫ
+          // =============================================
 
-    const elements = {
-        canvas: document.getElementById('gameCanvas'),
-        startScreen: document.getElementById('startScreen'),
-        startButton: document.getElementById('startButton'),
-        levelDisplay: document.getElementById('level'),
-        livesDisplay: document.getElementById('lives'),
-        progressDisplay: document.getElementById('progress'),
-        progressFill: document.getElementById('progressFill'),
-        levelComplete: document.getElementById('levelComplete'),
-        h2EndGame: document.getElementById('h2EndGame'),
-        levelCompleteText: document.getElementById('levelCompleteText'),
-        nextLevelBtn: document.getElementById('nextLevelBtn'),
-        restartBtn: document.getElementById('restartBtn'),
-        undoBtn: document.getElementById('undoBtn'),
-        restartGameBtn: document.getElementById('restartGameBtn')
-    };
+          let state = {
+            grid: [],           // Двумерная сетка клеток
+            player: {},           // Объект игрока
+            enemy: {},           // Объект врага
+            lives: MAX_LIVES,
+            level: 1,
+            score: 0,
+            paused: false,
+            gameOver: false,
+            levelWon: false,
+            running: false,
+            loading: false,
+            lastTime: 0,
+            animFrameId: null,
+          };
 
-    let ctx = elements.canvas.getContext('2d');
-    let qixEnemy = null;
-    let gamePattern = null;
-    let animationId = null;
+          // =============================================
+          // DOM-ЭЛЕМЕНТЫ
+          // =============================================
 
-    // Класс для врага Qix
-    class Qix {
-        constructor(x, y) {
-            this.x = x;
-            this.y = y;
-            // Динамическая скорость
-            this.speed = CONFIG.BASE_QIX_SPEED + (gameState.level - 1) * CONFIG.QIX_SPEED_STEP;
-            this.vx = (Math.random() > 0.5 ? 1 : -1) * this.speed;
-            this.vy = (Math.random() > 0.5 ? 1 : -1) * this.speed;
-            this.radius = 8;
-        }
+          const widget = document.getElementById('qix-widget');
+          const canvas = widget.querySelector('#game-canvas');
+          const ctx = canvas.getContext('2d');
+          const startScreen = widget.querySelector('#qix-start-screen');
+          const modal = widget.querySelector('#qix-modal');
+          const modalIcon = widget.querySelector('#qix-modal-icon');
+          const modalTitle = widget.querySelector('#qix-modal-title');
+          const modalSub = widget.querySelector('#qix-modal-subtitle');
+          const modalLevel = widget.querySelector('#qix-modal-level');
+          const modalFill = widget.querySelector('#qix-modal-fill');
+          const modalScore = widget.querySelector('#qix-modal-score');
+          const modalBtn = widget.querySelector('#qix-modal-btn');
+          const newGameBtn = widget.querySelector('#qix-new-game');
+          const pauseBtn = widget.querySelector('#qix-pause');
+          const startBtn = widget.querySelector('#qix-start-btn');
+          const levelEl = widget.querySelector('#qix-level');
+          const fillEl = widget.querySelector('#qix-fill');
+          const livesEl = widget.querySelector('#qix-lives');
+          const scoreEl = widget.querySelector('#qix-score');
 
-        update() {
-            let nextX = this.x + this.vx;
-            let nextY = this.y + this.vy;
+          // =============================================
+          // ИНИЦИАЛИЗАЦИЯ ХОЛСТА
+          // =============================================
 
-            if (nextX - this.radius < 5 || nextX + this.radius > CONFIG.CANVAS_WIDTH - 5) {
-                this.vx *= -1;
-                nextX = this.x + this.vx;
+          function resizeCanvas() {
+            const maxW = Math.min(widget.clientWidth - 32, COLS * CELL);
+            const scale = maxW / (COLS * CELL);
+            const w = Math.round(COLS * CELL * Math.min(scale, 1));
+            const h = Math.round(ROWS * CELL * Math.min(scale, 1));
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+            canvas.width = COLS * CELL;
+            canvas.height = ROWS * CELL;
+          }
+
+          // =============================================
+          // СОЗДАНИЕ / СБРОС УРОВНЯ
+          // =============================================
+
+          function createGrid() {
+            const grid = [];
+            for (let r = 0; r < ROWS; r++) {
+              grid.push(new Uint8Array(COLS));
             }
-            if (nextY - this.radius < 5 || nextY + this.radius > CONFIG.CANVAS_HEIGHT - 5) {
-                this.vy *= -1;
-                nextY = this.y + this.vy;
+            // Граница — сразу считается захваченной
+            for (let c = 0; c < COLS; c++) {
+              grid[0][c] = CELL_CAPTURED;
+              grid[ROWS - 1][c] = CELL_CAPTURED;
             }
-
-            const nextPoint = { x: nextX, y: nextY };
-            if (isPointInAnyFilledRegion(nextPoint)) {
-                this.vx *= -1;
-                this.vy *= -1;
-                nextX = this.x + this.vx;
-                nextY = this.y + this.vy;
-
-                const fallbackPoint = { x: nextX, y: nextY };
-                if (isPointInAnyFilledRegion(fallbackPoint)) {
-                    nextX = this.x;
-                    nextY = this.y;
-                }
+            for (let r = 0; r < ROWS; r++) {
+              grid[r][0] = CELL_CAPTURED;
+              grid[r][COLS - 1] = CELL_CAPTURED;
             }
+            return grid;
+          }
 
-            this.x = Math.max(this.radius + 5, Math.min(CONFIG.CANVAS_WIDTH - this.radius - 5, nextX));
-            this.y = Math.max(this.radius + 5, Math.min(CONFIG.CANVAS_HEIGHT - this.radius - 5, nextY));
-        }
+          function initLevel(levelNum) {
+            state.grid = createGrid();
+            state.paused = false;
+            state.gameOver = false;
+            state.levelWon = false;
 
-        draw(ctx) {
-            ctx.fillStyle = '#dc2626';
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#fff';
-            ctx.beginPath();
-            ctx.arc(this.x - 3, this.y - 2, 2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(this.x + 3, this.y - 2, 2, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        checkCollisionWithPath(path) {
-            for (let point of path) {
-                const dx = this.x - point.x;
-                const dy = this.y - point.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                if (distance < this.radius + 5) {
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
-
-    // Инициализация игры
-    function initGame() {
-        elements.canvas.width = CONFIG.CANVAS_WIDTH;
-        elements.canvas.height = CONFIG.CANVAS_HEIGHT;
-
-        gameState.fillPercentage = 0;
-        gameState.currentPath = [];
-        gameState.filledRegions = [];
-        gameState.isDrawing = false;
-        gameState.lastCollisionTime = 0;
-
-        qixEnemy = new Qix(CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2);
-
-        initPattern();
-        updateStats();
-
-        ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
-        redraw();
-    }
-
-    // Создание бесшовного паттерна из SVG
-    function initPattern() {
-        const img = new Image();
-        img.onload = () => {
-            // Создаем повторяющийся паттерн из загруженной картинки
-            gamePattern = ctx.createPattern(img, 'repeat');
-            redraw();
-        };
-        img.onerror = () => {
-            console.warn('Не удалось загрузить SVG. Используется синий фолбек.');
-            gamePattern = null;
-            redraw();
-        };
-        // Кодируем SVG строку так, чтобы браузер мог прочитать ее как картинку
-        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CONFIG.SVG_STRING);
-        img.src = svgDataUrl;
-    }
-
-    function drawBorder() {
-        ctx.strokeStyle = '#2563eb';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
-    }
-
-    function startDrawing(e) {
-        if (!gameState.gameStarted) return;
-
-        const rect = elements.canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        const snap = snapToBoundary({ x, y });
-        gameState.isDrawing = true;
-        gameState.currentPath = [{ x: snap.x, y: snap.y }];
-        gameState.lastPoint = { x: snap.x, y: snap.y };
-    }
-
-    function draw(e) {
-        if (!gameState.isDrawing || !gameState.gameStarted) return;
-
-        const rect = elements.canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        const newPoint = { x, y };
-
-        if (qixEnemy.checkCollisionWithPath([newPoint])) {
-            loseLife();
-            gameState.isDrawing = false;
-            gameState.currentPath = [];
-            redraw();
-            return;
-        }
-
-        gameState.currentPath.push(newPoint);
-        gameState.lastPoint = newPoint;
-
-        redraw();
-    }
-
-    function stopDrawing() {
-        if (!gameState.isDrawing) return;
-        gameState.isDrawing = false;
-
-        if (gameState.currentPath.length > 15) {
-            const first = gameState.currentPath[0];
-            const last = gameState.currentPath[gameState.currentPath.length - 1];
-
-            const startSnap = snapToBoundary(first);
-            const endSnap = snapToBoundary(last);
-            gameState.currentPath[0] = startSnap;
-            gameState.currentPath[gameState.currentPath.length - 1] = endSnap;
-            const startInfo = getBoundaryInfo(startSnap);
-            const endInfo = getBoundaryInfo(endSnap);
-
-            if (startInfo && endInfo && canCloseBoundary(startInfo, endInfo)) {
-                fillClosedRegion(startInfo, endInfo);
-                updateStats();
-                checkCompletion();
-            }
-        }
-
-        gameState.currentPath = [];
-        redraw();
-    }
-
-    function fillClosedRegion(startInfo, endInfo) {
-        if (gameState.currentPath.length < 10) return;
-        if (!startInfo || !endInfo) return;
-        if (!canCloseBoundary(startInfo, endInfo)) return;
-
-        const polygonA = buildFilledPolygon(startInfo, endInfo, 'cw');
-        const polygonB = buildFilledPolygon(startInfo, endInfo, 'ccw');
-
-        if (polygonA.length === 0 || polygonB.length === 0) return;
-
-        const qixPoint = { x: qixEnemy.x, y: qixEnemy.y };
-        const qixA = pointInPolygon(qixPoint, polygonA);
-        const qixB = pointInPolygon(qixPoint, polygonB);
-
-        let fillPolygon;
-
-        const aOverlapsExisting = polygonA.length > 0 && gameState.filledRegions.some(region =>
-            polygonsOverlap(polygonA, region)
-        );
-        const bOverlapsExisting = polygonB.length > 0 && gameState.filledRegions.some(region =>
-            polygonsOverlap(polygonB, region)
-        );
-
-        const aOverlapRatio = aOverlapsExisting ? estimateOverlapRatio(polygonA) : 0;
-        const bOverlapRatio = bOverlapsExisting ? estimateOverlapRatio(polygonB) : 0;
-
-        if (qixA === qixB) {
-            const aAreaValid = polygonArea(polygonA);
-            const bAreaValid = polygonArea(polygonB);
-
-            if (aOverlapsExisting && !bOverlapsExisting) {
-                fillPolygon = polygonB;
-            } else if (!aOverlapsExisting && bOverlapsExisting) {
-                fillPolygon = polygonA;
-            } else if (aOverlapRatio < bOverlapRatio) {
-                fillPolygon = polygonA;
-            } else if (bOverlapRatio < aOverlapRatio) {
-                fillPolygon = polygonB;
-            } else {
-                fillPolygon = aAreaValid > bAreaValid ? polygonA : polygonB;
-            }
-        } else {
-            fillPolygon = qixA ? polygonB : polygonA;
-
-            const selectedOverlapRatio = fillPolygon === polygonA ? aOverlapRatio : bOverlapRatio;
-            if (selectedOverlapRatio > 0.5) {
-                fillPolygon = qixA ? polygonA : polygonB;
-            }
-        }
-
-        if (fillPolygon.length === 0) return;
-
-        try {
-            gameState.filledRegions.push(fillPolygon);
-            calculateFillPercentage();
-        } catch (e) {
-            console.error('Ошибка заполнения региона:', e);
-        }
-    }
-
-    function estimateOverlapRatio(polygon) {
-        let overlapCount = 0;
-        const sampleSize = Math.min(20, polygon.length);
-        const step = Math.max(1, Math.floor(polygon.length / sampleSize));
-
-        for (let i = 0; i < polygon.length; i += step) {
-            for (let region of gameState.filledRegions) {
-                if (pointInPolygon(polygon[i], region)) {
-                    overlapCount++;
-                    break;
-                }
-            }
-        }
-
-        return overlapCount / sampleSize;
-    }
-
-    function polygonsOverlap(polygon1, polygon2) {
-        const sampleSize = Math.min(10, polygon1.length);
-        const step = Math.max(1, Math.floor(polygon1.length / sampleSize));
-
-        for (let i = 0; i < polygon1.length; i += step) {
-            if (pointInPolygon(polygon1[i], polygon2)) {
-                return true;
-            }
-        }
-
-        for (let i = 0; i < polygon2.length; i += step) {
-            if (pointInPolygon(polygon2[i], polygon1)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    function snapToBoundary(point) {
-        const info = getBoundaryInfo(point);
-        return info ? info.projected : point;
-    }
-
-    function getBoundaryInfo(point) {
-        const outer = getOuterBoundaryInfo(point);
-        const filled = getFilledBoundaryInfo(point);
-
-        if (!outer && !filled) {
-            return null;
-        }
-        if (!outer) {
-            return {
-                type: 'filled',
-                regionIndex: filled.regionIndex,
-                segmentIndex: filled.segmentIndex,
-                projected: filled.projected
+            // Игрок стартует на границе
+            state.player = {
+              col: Math.floor(COLS / 2),
+              row: 0,
+              dirCol: 0,
+              dirRow: 0,
+              onBorder: true,   // Находится ли на захваченной территории
+              alive: true,
             };
-        }
-        if (!filled) {
-            return { type: 'outer', projected: outer.projected, edge: outer.edge };
-        }
 
-        const distOuter = distance(point, outer.projected);
-        const distFilled = distance(point, filled.projected);
-        return distFilled < distOuter
-            ? {
-                type: 'filled',
-                regionIndex: filled.regionIndex,
-                segmentIndex: filled.segmentIndex,
-                projected: filled.projected
+            // Враг стартует внутри свободной зоны
+            // Враг стартует внутри свободной зоны (+20% к оригинальной базовой скорости)
+            const enemySpeed = 0.00726 + (levelNum - 1) * 0.0018; // px/мс → скорость в клетках/мс
+            state.enemy = {
+              x: COLS / 2 + 0.5,   // Дробные координаты для плавного движения
+              y: ROWS / 2 + 0.5,
+              vx: enemySpeed,        // Вектор скорости
+              vy: enemySpeed * 0.75,
+              alive: true,
+            };
+          }
+
+          // =============================================
+          // ВСПОМОГАТЕЛЬНЫЕ: ЗАЛИВКА (flood-fill / boundary-fill)
+          // =============================================
+
+          // После того как игрок замкнул линию, нужно определить,
+          // какую область занял враг, и залить ДРУГУЮ сторону.
+          function floodFillCapture(grid, enemyCol, enemyRow) {
+            // Помечаем текущую линию как захваченную
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                if (grid[r][c] === CELL_TRAIL) grid[r][c] = CELL_CAPTURED;
+              }
             }
-            : { type: 'outer', projected: outer.projected, edge: outer.edge };
-    }
 
-    function canCloseBoundary(startInfo, endInfo) {
-        if (!startInfo || !endInfo) return false;
-        if (startInfo.type === 'outer' && endInfo.type === 'outer') return true;
-        if (startInfo.type === 'filled' && endInfo.type === 'filled' && startInfo.regionIndex === endInfo.regionIndex) return true;
-        if ((startInfo.type === 'outer' && endInfo.type === 'filled') || (startInfo.type === 'filled' && endInfo.type === 'outer')) return true;
-        return false;
-    }
+            // Flood-fill от позиции врага, чтобы пометить зону, где он находится
+            const visited = new Uint8Array(ROWS * COLS);
+            const queue = [];
 
-    function getOuterBoundaryInfo(point) {
-        const x = point.x;
-        const y = point.y;
-        const w = CONFIG.CANVAS_WIDTH;
-        const h = CONFIG.CANVAS_HEIGHT;
-        const threshold = 12;
+            // Стартовая позиция — клетка с врагом (округлённая)
+            const startC = Math.max(1, Math.min(COLS - 2, Math.floor(enemyCol)));
+            const startR = Math.max(1, Math.min(ROWS - 2, Math.floor(enemyRow)));
 
-        if (y <= threshold) return { edge: 'top', projected: { x: Math.max(0, Math.min(w, x)), y: 0 } };
-        if (x >= w - threshold) return { edge: 'right', projected: { x: w, y: Math.max(0, Math.min(h, y)) } };
-        if (y >= h - threshold) return { edge: 'bottom', projected: { x: Math.max(0, Math.min(w, x)), y: h } };
-        if (x <= threshold) return { edge: 'left', projected: { x: 0, y: Math.max(0, Math.min(h, y)) } };
+            if (grid[startR][startC] === CELL_FREE) {
+              queue.push(startR * COLS + startC);
+              visited[startR * COLS + startC] = 1;
+            }
 
-        return null;
-    }
+            const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-    function getFilledBoundaryInfo(point) {
-        const threshold = 24;
-        for (let regionIndex = 0; regionIndex < gameState.filledRegions.length; regionIndex++) {
-            const region = gameState.filledRegions[regionIndex];
-            for (let i = 0; i < region.length; i++) {
-                const a = region[i];
-                const b = region[(i + 1) % region.length];
-                const projected = projectPointToSegment(point, a, b);
-                const dist = distance(point, projected);
-                if (dist <= threshold && isPointOnSegment(projected, a, b, 4)) {
-                    return { regionIndex, segmentIndex: i, projected };
+            while (queue.length > 0) {
+              const idx = queue.pop();
+              const r = Math.floor(idx / COLS);
+              const c = idx % COLS;
+              for (const [dr, dc] of dirs) {
+                const nr = r + dr;
+                const nc = c + dc;
+                if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+                const ni = nr * COLS + nc;
+                if (visited[ni] || grid[nr][nc] !== CELL_FREE) continue;
+                visited[ni] = 1;
+                queue.push(ni);
+              }
+            }
+
+            // Всё свободное, до чего НЕ добрался flood-fill — захватываем
+            for (let r = 1; r < ROWS - 1; r++) {
+              for (let c = 1; c < COLS - 1; c++) {
+                if (grid[r][c] === CELL_FREE && !visited[r * COLS + c]) {
+                  grid[r][c] = CELL_CAPTURED;
                 }
+              }
             }
-        }
-        return null;
-    }
+          }
 
-    function buildFilledPolygon(startInfo, endInfo, direction) {
-        let ring;
-        const startIsOuter = startInfo.type === 'outer';
-        const endIsOuter = endInfo.type === 'outer';
-        const isMixedBoundary = startIsOuter !== endIsOuter;
+          // Подсчёт процента захваченных клеток.
+          // Считаем только внутреннюю область (без граничного периметра),
+          // чтобы стартовый процент всегда был 0%.
+          const INNER_TOTAL = (COLS - 2) * (ROWS - 2); // клеток внутри периметра
 
-        if (startIsOuter && endIsOuter) {
-            ring = getOuterBoundaryRing();
-        } else if (!startIsOuter && !endIsOuter && startInfo.regionIndex === endInfo.regionIndex) {
-            ring = gameState.filledRegions[startInfo.regionIndex].slice();
-        } else if (isMixedBoundary) {
-            const filledIndex = startInfo.type === 'filled' ? startInfo.regionIndex : endInfo.regionIndex;
-            const filledBoundary = gameState.filledRegions[filledIndex].slice();
-            ring = buildRingWithHole(getOuterBoundaryRing(), filledBoundary);
-        } else {
-            ring = getOuterBoundaryRing();
-        }
-
-        const startInsert = insertProjectedPointToRing(ring, startInfo.projected);
-        const ringWithStart = startInsert.ring;
-        const startIndex = startInsert.index;
-
-        const endInsert = insertProjectedPointToRing(ringWithStart, endInfo.projected);
-        const fullRing = endInsert.ring;
-        const endIndex = endInsert.index;
-
-        if (startIndex === -1 || endIndex === -1) {
-            console.warn('Не удалось встроить граничные точки');
-            return gameState.currentPath;
-        }
-
-        return [...gameState.currentPath, ...getRingSegment(fullRing, endIndex, startIndex, direction)];
-    }
-
-    function buildRingWithHole(outerRing, innerRing) {
-        return [...outerRing, ...innerRing.reverse()];
-    }
-
-    function getOuterBoundaryRing() {
-        const w = CONFIG.CANVAS_WIDTH;
-        const h = CONFIG.CANVAS_HEIGHT;
-        return [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
-    }
-
-    function insertProjectedPointToRing(ring, projected) {
-        const EPS = 2;
-        for (let i = 0; i < ring.length; i++) {
-            const j = (i + 1) % ring.length;
-            if (isPointOnSegment(projected, ring[i], ring[j], EPS)) {
-                if (distance(projected, ring[i]) <= EPS) return { ring, index: i };
-                if (distance(projected, ring[j]) <= EPS) return { ring, index: j };
-                const newRing = [...ring.slice(0, j), projected, ...ring.slice(j)];
-                return { ring: newRing, index: j };
+          function calcFillPercent(grid) {
+            let captured = 0;
+            for (let r = 1; r < ROWS - 1; r++) {
+              for (let c = 1; c < COLS - 1; c++) {
+                if (grid[r][c] === CELL_CAPTURED) captured++;
+              }
             }
-        }
-        return { ring, index: -1 };
-    }
+            return captured / INNER_TOTAL;
+          }
 
-    function getRingSegment(ring, fromIndex, toIndex, direction) {
-        const segment = [{ x: ring[fromIndex].x, y: ring[fromIndex].y }];
-        let idx = fromIndex;
-        while (idx !== toIndex) {
-            idx = direction === 'cw'
-                ? (idx + 1) % ring.length
-                : (idx + ring.length - 1) % ring.length;
-            segment.push({ x: ring[idx].x, y: ring[idx].y });
-        }
-        return segment;
-    }
+          // =============================================
+          // ОБНОВЛЕНИЕ ИГРОВОЙ ЛОГИКИ
+          // =============================================
 
-    function isPointOnSegment(point, a, b, threshold = 1) {
-        const cross = (point.y - a.y) * (b.x - a.x) - (point.x - a.x) * (b.y - a.y);
-        if (Math.abs(cross) > threshold) return false;
-        const dot = (point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y);
-        if (dot < 0) return false;
-        const squaredLength = (b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y);
-        if (dot > squaredLength + threshold) return false;
-        return true;
-    }
+          function updatePlayer() {
+            const p = state.player;
+            if (!p.alive || (p.dirCol === 0 && p.dirRow === 0)) return;
 
-    function projectPointToSegment(point, a, b) {
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const lengthSq = dx * dx + dy * dy;
-        if (lengthSq === 0) return { x: a.x, y: a.y };
-        const t = ((point.x - a.x) * dx + (point.y - a.y) * dy) / lengthSq;
-        const clamped = Math.max(0, Math.min(1, t));
-        return { x: a.x + dx * clamped, y: a.y + dy * clamped };
-    }
+            const newCol = p.col + p.dirCol;
+            const newRow = p.row + p.dirRow;
 
-    function distance(a, b) {
-        return Math.hypot(a.x - b.x, a.y - b.y);
-    }
+            // Выход за границы — ограничиваем
+            if (newCol < 0 || newCol >= COLS || newRow < 0 || newRow >= ROWS) return;
 
-    function pointInPolygon(point, polygon) {
-        let inside = false;
-        for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-            const xi = polygon[i].x; const yi = polygon[i].y;
-            const xj = polygon[j].x; const yj = polygon[j].y;
-            const intersect = ((yi > point.y) !== (yj > point.y)) && (point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi);
-            if (intersect) inside = !inside;
-        }
-        return inside;
-    }
+            const curCell = state.grid[p.row][p.col];
+            const nextCell = state.grid[newRow][newCol];
 
-    function isPointInAnyFilledRegion(point) {
-        for (const region of gameState.filledRegions) {
-            if (pointInPolygon(point, region)) return true;
-        }
-        return false;
-    }
-
-    function calculateFillPercentage() {
-        try {
-            const offscreenCanvas = document.createElement('canvas');
-            offscreenCanvas.width = CONFIG.CANVAS_WIDTH;
-            offscreenCanvas.height = CONFIG.CANVAS_HEIGHT;
-            const oCtx = offscreenCanvas.getContext('2d');
-
-            oCtx.fillStyle = '#000000';
-            for (let region of gameState.filledRegions) {
-                oCtx.beginPath();
-                oCtx.moveTo(region[0].x, region[0].y);
-                for (let i = 1; i < region.length; i++) {
-                    oCtx.lineTo(region[i].x, region[i].y);
-                }
-                oCtx.closePath();
-                oCtx.fill();
+            // Если идём по уже проложенной линии — смерть
+            if (nextCell === CELL_TRAIL) {
+              killPlayer();
+              return;
             }
 
-            const imageData = oCtx.getImageData(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
-            const data = imageData.data;
-            let filledPixels = 0;
-            const totalPixels = CONFIG.CANVAS_WIDTH * CONFIG.CANVAS_HEIGHT;
+            // Обновляем позицию
+            p.col = newCol;
+            p.row = newRow;
 
-            for (let i = 3; i < data.length; i += 4) {
-                if (data[i] > 0) filledPixels++;
-            }
-
-            gameState.fillPercentage = Math.min(100, Math.round((filledPixels / totalPixels) * 100));
-        } catch (e) {
-            console.error('Ошибка калькуляции прогресса:', e);
-            let totalArea = 0;
-            for (const region of gameState.filledRegions) totalArea += polygonArea(region);
-            const fieldArea = CONFIG.CANVAS_WIDTH * CONFIG.CANVAS_HEIGHT;
-            gameState.fillPercentage = Math.min(100, Math.round((totalArea / fieldArea) * 100));
-        }
-    }
-
-    function polygonArea(points) {
-        let area = 0;
-        for (let i = 0; i < points.length; i++) {
-            const j = (i + 1) % points.length;
-            area += points[i].x * points[j].y;
-            area -= points[j].x * points[i].y;
-        }
-        return Math.abs(area) / 2;
-    }
-
-    function updateStats() {
-        elements.levelDisplay.textContent = gameState.level;
-        elements.livesDisplay.textContent = gameState.lives;
-        elements.progressDisplay.textContent = gameState.fillPercentage + '%';
-        elements.progressFill.style.width = gameState.fillPercentage + '%';
-    }
-
-    function checkCompletion() {
-        if (gameState.fillPercentage >= CONFIG.COMPLETION_PERCENT) {
-            completeLevel();
-        }
-    }
-
-    function completeLevel() {
-        gameState.gameStarted = false;
-        elements.levelCompleteText.textContent = `Уровень ${gameState.level} пройден! Заполнено ${gameState.fillPercentage}%`;
-        elements.levelComplete.classList.remove('hidden');
-    }
-
-    function loseLife() {
-        const currentTime = Date.now();
-        if (currentTime - gameState.lastCollisionTime < gameState.collisionCooldown) return;
-        gameState.lastCollisionTime = currentTime;
-
-        if (gameState.lives > 0) {
-            gameState.lives--;
-            updateStats();
-
-            const oldStrokeStyle = ctx.strokeStyle;
-            ctx.strokeStyle = '#dc2626';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(5, 5, CONFIG.CANVAS_WIDTH - 10, CONFIG.CANVAS_HEIGHT - 10);
-            ctx.strokeStyle = oldStrokeStyle;
-
-            if (gameState.lives <= 0) {
-                gameState.gameStarted = false;
-                elements.h2EndGame.textContent = 'Ты проиграл :(';
-                elements.levelCompleteText.textContent = 'Game Over! Враг Qix перехватил вашу линию!';
-                elements.levelComplete.classList.remove('hidden');
-                elements.restartBtn.classList.add('hidden');
-                elements.nextLevelBtn.textContent = 'Новая игра';
-            }
-        }
-    }
-
-    function nextLevel() {
-        if (elements.nextLevelBtn.textContent === 'Новая игра') {
-            restartGame();
-        } else {
-            elements.h2EndGame.textContent = 'Уровень пройден!';
-            gameState.level++;
-            gameState.lives = 3;
-            elements.restartBtn.classList.remove('hidden');
-            elements.levelComplete.classList.add('hidden');
-            elements.nextLevelBtn.textContent = 'Следующий уровень';
-            initGame();
-            startGameSession();
-        }
-    }
-
-    function restartGame() {
-        gameState.level = 1;
-        gameState.lives = 3;
-        elements.levelComplete.classList.add('hidden');
-        elements.restartBtn.classList.remove('hidden');
-        elements.h2EndGame.textContent = 'Уровень пройден!';
-        elements.nextLevelBtn.textContent = 'Следующий уровень';
-        elements.startScreen.classList.remove('hidden');
-        gameState.gameStarted = false;
-        initGame();
-    }
-
-    function startGameSession() {
-        gameState.gameStarted = true;
-        elements.startScreen.classList.add('hidden');
-    }
-
-    function redraw() {
-        ctx.clearRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
-
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
-
-        drawBorder();
-
-        for (let region of gameState.filledRegions) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(region[0].x, region[0].y);
-            for (let i = 1; i < region.length; i++) {
-                ctx.lineTo(region[i].x, region[i].y);
-            }
-            ctx.closePath();
-
-            if (gamePattern) {
-                // Заливка работает мгновенно и идеально замощает область
-                ctx.fillStyle = gamePattern;
-                ctx.fill();
+            if (p.onBorder) {
+              // Шагаем по захваченной территории
+              if (nextCell === CELL_FREE) {
+                // Выходим во вражескую зону, начинаем рисовать линию
+                p.onBorder = false;
+                state.grid[newRow][newCol] = CELL_TRAIL;
+              }
+              // Иначе остаёмся на границе — ничего не делаем
             } else {
-                ctx.fillStyle = '#2563eb';
-                ctx.fill();
+              // Рисуем линию
+              if (nextCell === CELL_CAPTURED) {
+                // Вернулись на захваченную землю — замыкаем
+                p.onBorder = true;
+                floodFillCapture(state.grid, state.enemy.x, state.enemy.y);
+
+                // Начисляем очки
+                const pct = calcFillPercent(state.grid);
+                state.score += Math.floor(pct * 100) * state.level;
+                updateHUD();
+
+                // Проверяем победу на уровне
+                if (pct >= TARGET_FILL) {
+                  levelVictory(pct);
+                }
+              } else {
+                // Продолжаем рисовать
+                state.grid[newRow][newCol] = CELL_TRAIL;
+              }
             }
-            ctx.restore();
-        }
+          }
 
-        if (gameState.currentPath.length > 0) {
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 3;
-            ctx.lineJoin = 'round';
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(gameState.currentPath[0].x, gameState.currentPath[0].y);
-            for (let i = 1; i < gameState.currentPath.length; i++) {
-                ctx.lineTo(gameState.currentPath[i].x, gameState.currentPath[i].y);
+          function updateEnemy(dt) {
+            const e = state.enemy;
+            if (!e.alive) return;
+
+            // Новая позиция (дробная)
+            let nx = e.x + e.vx * dt;
+            let ny = e.y + e.vy * dt;
+
+            // Столкновение со стенами или захваченными клетками — отражаем
+            const checkCollision = (cx, cy) => {
+              const c = Math.floor(cx);
+              const r = Math.floor(cy);
+              if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return true;
+              return state.grid[r][c] !== CELL_FREE;
+            };
+
+            // Проверяем отражение по X
+            if (checkCollision(nx, e.y)) {
+              e.vx = -e.vx;
+              nx = e.x + e.vx * dt;
             }
-            ctx.stroke();
-        }
+            // Проверяем отражение по Y
+            if (checkCollision(e.x, ny)) {
+              e.vy = -e.vy;
+              ny = e.y + e.vy * dt;
+            }
+            // Диагональный случай
+            if (checkCollision(nx, ny)) {
+              e.vx = -e.vx;
+              e.vy = -e.vy;
+              nx = e.x;
+              ny = e.y;
+            }
 
-        if (gameState.gameStarted) {
-            qixEnemy.update();
-            checkQixCollisionsWithBorder();
-            checkQixCollisionsWithPaths();
-            qixEnemy.draw(ctx);
-        }
+            e.x = nx;
+            e.y = ny;
+
+            // Проверяем, не врезался ли враг в линию или в игрока.
+            // Проверяем все клетки в радиусе вокруг позиции врага,
+            // чтобы не пропустить пересечение при высокой скорости.
+            const checkRadius = 0.9;
+            const c0 = Math.max(0, Math.floor(e.x - checkRadius));
+            const c1 = Math.min(COLS - 1, Math.ceil(e.x + checkRadius));
+            const r0 = Math.max(0, Math.floor(e.y - checkRadius));
+            const r1 = Math.min(ROWS - 1, Math.ceil(e.y + checkRadius));
+
+            for (let rr = r0; rr <= r1; rr++) {
+              for (let cc = c0; cc <= c1; cc++) {
+                if (state.grid[rr][cc] === CELL_TRAIL) {
+                  const d = Math.hypot(e.x - (cc + 0.5), e.y - (rr + 0.5));
+                  if (d < checkRadius + 0.3) { killPlayer(); return; }
+                }
+              }
+            }
+
+            // Враг столкнулся с игроком напрямую
+            const p = state.player;
+            const dist = Math.hypot(e.x - (p.col + 0.5), e.y - (p.row + 0.5));
+            if (dist < 0.8) {
+              killPlayer();
+            }
+          }
+
+          // =============================================
+          // СМЕРТЬ ИГРОКА
+          // =============================================
+
+          function killPlayer() {
+            if (!state.player.alive) return;
+            state.player.alive = false;
+
+            // Стираем недорисованную линию
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                if (state.grid[r][c] === CELL_TRAIL) state.grid[r][c] = CELL_FREE;
+              }
+            }
+
+            state.lives--;
+            updateHUD();
+
+            if (state.lives <= 0) {
+              // Игра окончена
+              setTimeout(() => showModal(false), 400);
+              state.running = false;
+            } else {
+              // Сброс позиции игрока через короткую паузу
+              setTimeout(() => {
+                state.player = {
+                  col: Math.floor(COLS / 2),
+                  row: 0,
+                  dirCol: 0,
+                  dirRow: 0,
+                  onBorder: true,
+                  alive: true,
+                };
+              }, 600);
+            }
+          }
+
+          // =============================================
+          // ПОБЕДА НА УРОВНЕ
+          // =============================================
+
+          function levelVictory(pct) {
+            state.levelWon = true;
+            state.running = false;
+            setTimeout(() => showModal(true, pct), 300);
+          }
+
+          // =============================================
+          // ОТРИСОВКА
+          // =============================================
+
+          // Цвета
+          const COLOR_FREE = '#1e293b';   // Тёмный фон — свободная зона
+          const COLOR_CAPTURED = '#2563eb';   // Синий — захвачено (фолбек)
+          const COLOR_TRAIL = '#7dd3fc';   // Голубой — рисуемая линия
+          const COLOR_PLAYER = '#facc15';   // Жёлтый — игрок
+          const COLOR_ENEMY = '#f87171';   // Красный — враг
+          const COLOR_ENEMY_GLW = 'rgba(248, 113, 113, 0.35)'; // Свечение врага
+          const COLOR_GRID_LINE = 'rgba(255,255,255,0.03)';
+
+          // SVG-паттерн для закрашенной области
+          const SVG_PATTERN_SRC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+            '<svg width="64" height="64" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M177.58779 8.244911A590.951062 590.951062 0 0 0 6.101524 425.290148c0 327.429494 265.441436 592.897229 592.897229 592.897229a591.003661 591.003661 0 0 0 417.097836-171.486266z" fill="#BFD94F"/>' +
+            '<path d="M598.998753 1023.999579A598.512185 598.512185 0 0 1 173.44561 4.15533L177.56149 0l846.727411 846.714261-4.15533 4.076431A596.855313 596.855313 0 0 1 598.998753 1023.999579zM177.627239 16.502972c-106.907702 110.142548-165.687214 255.10571-165.687213 408.787176 0 323.708106 263.363771 587.071877 587.085027 587.071877 153.707765 0 298.644628-58.792661 408.774025-165.687214z" fill="#541018"/>' +
+            '<path d="M215.840497 50.837045A530.97492 530.97492 0 0 0 61.790837 425.500544c0 294.160553 238.45809 532.631793 532.631793 532.631793a530.922321 530.922321 0 0 0 374.650349-154.049659z" fill="#FF667C"/>' +
+            '<path d="M594.42263 964.602028A539.140933 539.140933 0 0 1 211.238074 46.287222l4.576123-4.615573 4.602423 4.589273L978.251525 804.108977l-4.615572 4.602423a535.879788 535.879788 0 0 1-379.213323 155.890628zM215.893096 60.04189A522.861507 522.861507 0 0 0 68.260528 425.500544c0 290.123571 236.03853 526.162101 526.162102 526.162102a522.887806 522.887806 0 0 0 365.458654-147.632568z" fill="#541018"/>' +
+            '<path d="M811.340245 770.762267a22.893765 12.886783 68.67 1 0 24.0081-9.374851 22.893765 12.886783 68.67 1 0-24.0081 9.374851Z" fill="#541018"/>' +
+            '<path d="M717.51293 812.742829a22.893765 12.886783 82.7 1 0 25.564657-3.274908 22.893765 12.886783 82.7 1 0-25.564657 3.274908Z" fill="#541018"/>' +
+            '<path d="M610.399611 827.094791a22.893765 12.886783 90 1 0 25.773567 0 22.893765 12.886783 90 1 0-25.773567 0Z" fill="#541018"/>' +
+            '<path d="M492.537997 842.483896a12.886783 22.893765 12.19 1 0 9.668229-44.755147 12.886783 22.893765 12.19 1 0-9.668229 44.755147Z" fill="#541018"/>' +
+            '<path d="M367.808157 793.053757a12.886783 22.893765 27.71 1 0 21.291044-40.536272 12.886783 22.893765 27.71 1 0-21.291044 40.536272Z" fill="#541018"/>' +
+            '<path d="M260.818457 703.198226a12.886783 22.893765 45 1 0 32.376673-32.376673 12.886783 22.893765 45 1 0-32.376673 32.376673Z" fill="#541018"/>' +
+            '<path d="M193.69488 594.817833a12.886783 22.893765 60 1 0 39.653164-22.893765 12.886783 22.893765 60 1 0-39.653164 22.893765Z" fill="#541018"/>' +
+            '<path d="M158.65266 465.376347a12.886783 22.893765 87.12 1 0 45.729698-2.300563 12.886783 22.893765 87.12 1 0-45.729698 2.300563Z" fill="#541018"/>' +
+            '<path d="M183.514105 348.237211a22.893765 12.886783 2.9 1 0 1.30396-25.74056 22.893765 12.886783 2.9 1 0-1.30396 25.74056Z" fill="#541018"/>' +
+            '<path d="M218.681591 233.92251a22.893765 12.886783 12.19 1 0 5.442197-25.192444 22.893765 12.886783 12.19 1 0-5.442197 25.192444Z" fill="#541018"/>' +
+            '</svg>'
+          );
+
+
+          // Хранилище загруженного паттерна (null = используем фолбек-цвет пока грузится)
+          let capturedPattern = null;
+
+          // Загружает изображение по URL и создаёт из него повторяющийся паттерн.
+          // Размер тайла: TILE px × TILE px — подбираем так, чтобы котик был виден целиком.
+          function buildPattern(url, tile) {
+            return new Promise((resolve, reject) => {
+              const img = new Image();
+              img.crossOrigin = 'anonymous';
+              img.onload = () => {
+                // Рисуем изображение в offscreen-canvas нужного размера, затем делаем паттерн
+                const oc = document.createElement('canvas');
+                oc.width = tile;
+                oc.height = tile;
+                const oc2 = oc.getContext('2d');
+                oc2.drawImage(img, 0, 0, tile, tile);
+                const pat = ctx.createPattern(oc, 'repeat');
+                resolve(pat);
+              };
+              img.onerror = reject;
+              img.src = url;
+            });
+          }
+
+          // НОВАЯ ФУНКЦИЯ для растянутого изображения (для котов)
+          function buildStretchedPattern(url, w, h) {
+            return new Promise((resolve, reject) => {
+              const img = new Image();
+              img.crossOrigin = 'anonymous';
+              img.onload = () => {
+                const oc = document.createElement('canvas');
+                oc.width = w;  // Ширина всего поля
+                oc.height = h;  // Высота всего поля
+                const oc2 = oc.getContext('2d');
+
+                // Отрисовываем картинку, растягивая её на весь offscreen-холст
+                oc2.drawImage(img, 0, 0, w, h);
+
+                // Создаем паттерн (no-repeat, так как он уже размером с поле)
+                const pat = ctx.createPattern(oc, 'no-repeat');
+                resolve(pat);
+              };
+              img.onerror = reject;
+              img.src = url;
+            });
+          }
+
+          // Функция-обёртка для ограничения времени выполнения Promise
+          function withTimeout(promise, ms) {
+            return new Promise((resolve, reject) => {
+              const timer = setTimeout(() => reject(new Error('Timeout')), ms);
+              promise.then(
+                res => { clearTimeout(timer); resolve(res); },
+                err => { clearTimeout(timer); reject(err); }
+              );
+            });
+          }
+
+          // Простая задержка на указанное количество миллисекунд
+          const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+
+
+          // Пробуем загрузить котика с Cataas; при неудаче — SVG-паттерн.
+          // Cataas открыт для CORS-запросов из браузера и доступен из России.
+          (async function initCapturedPattern() {
+            // Вычисляем реальные размеры игрового поля в пикселях
+            const GAME_W = COLS * CELL;
+            const GAME_H = ROWS * CELL;
+
+            // 1. Пробуем Cataas — запрашиваем котика под размер всего поля
+            const catUrl = `https://cataas.com/cat?width=${GAME_W}&height=${GAME_H}&t=${Date.now()}`;
+            try {
+              // Используем новую функцию для растягивания
+              capturedPattern = await buildStretchedPattern(catUrl, GAME_W, GAME_H);
+              return; // успех — выходим
+            } catch (_) { /* котик не загрузился — идём к фолбеку */ }
+
+            // 2. Фолбек — SVG-паттерн (используем старую функцию, тайл 64x64)
+            try {
+              capturedPattern = await buildPattern(SVG_PATTERN_SRC, 64);
+            } catch (_) {
+              capturedPattern = null; // последний фолбек — сплошной синий
+            }
+          })();
+
+          function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Фон
+            ctx.fillStyle = COLOR_FREE;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Сетка (лёгкая)
+            ctx.strokeStyle = COLOR_GRID_LINE;
+            ctx.lineWidth = 0.5;
+            for (let c = 0; c <= COLS; c++) {
+              ctx.beginPath();
+              ctx.moveTo(c * CELL, 0);
+              ctx.lineTo(c * CELL, ROWS * CELL);
+              ctx.stroke();
+            }
+            for (let r = 0; r <= ROWS; r++) {
+              ctx.beginPath();
+              ctx.moveTo(0, r * CELL);
+              ctx.lineTo(COLS * CELL, r * CELL);
+              ctx.stroke();
+            }
+
+            // Клетки
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                const cell = state.grid[r][c];
+                if (cell === CELL_CAPTURED) {
+                  // Периметр (граница, по которой ходит игрок) — всегда синий
+                  // Внутренние захваченные клетки — SVG-паттерн
+                  const isBorder = (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1);
+                  ctx.fillStyle = isBorder ? COLOR_CAPTURED : (capturedPattern || COLOR_CAPTURED);
+                  ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+                } else if (cell === CELL_TRAIL) {
+                  ctx.fillStyle = COLOR_TRAIL;
+                  ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+                }
+              }
+            }
+
+            // Игрок
+            const p = state.player;
+            if (p.alive) {
+              const px = p.col * CELL + CELL / 2;
+              const py = p.row * CELL + CELL / 2;
+              const r = CELL * 0.4;
+
+              // Свечение
+              const grd = ctx.createRadialGradient(px, py, 0, px, py, r * 2);
+              grd.addColorStop(0, 'rgba(250, 204, 21, 0.4)');
+              grd.addColorStop(1, 'rgba(250, 204, 21, 0)');
+              ctx.fillStyle = grd;
+              ctx.beginPath();
+              ctx.arc(px, py, r * 2, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = COLOR_PLAYER;
+              ctx.beginPath();
+              ctx.arc(px, py, r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Враг
+            const e = state.enemy;
+            if (e.alive) {
+              const ex = e.x * CELL;
+              const ey = e.y * CELL;
+              const er = CELL * 0.45;
+
+              // Свечение
+              ctx.fillStyle = COLOR_ENEMY_GLW;
+              ctx.beginPath();
+              ctx.arc(ex, ey, er * 2.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = COLOR_ENEMY;
+              ctx.beginPath();
+              ctx.arc(ex, ey, er, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Глаза врага (декор)
+              ctx.fillStyle = '#fff';
+              ctx.beginPath();
+              ctx.arc(ex - er * 0.35, ey - er * 0.25, er * 0.22, 0, Math.PI * 2);
+              ctx.arc(ex + er * 0.35, ey - er * 0.25, er * 0.22, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#1e293b';
+              ctx.beginPath();
+              ctx.arc(ex - er * 0.35, ey - er * 0.2, er * 0.1, 0, Math.PI * 2);
+              ctx.arc(ex + er * 0.35, ey - er * 0.2, er * 0.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Если пауза
+            if (state.paused && state.running) {
+              ctx.fillStyle = 'rgba(0,0,0,0.55)';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.fillStyle = '#fff';
+              ctx.font = `bold ${CELL * 3}px -apple-system, sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('ПАУЗА', canvas.width / 2, canvas.height / 2);
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'alphabetic';
+            }
+
+            // НОВЫЙ БЛОК: Если идет загрузка уровня
+            if (state.loading) {
+              // Полностью перекрываем поле чистым цветом свободной зоны, чтобы не было видно синей прослойки
+              ctx.fillStyle = COLOR_FREE;
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+              ctx.fillStyle = '#fff';
+              ctx.font = `bold ${CELL * 2.2}px -apple-system, sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`ЗАГРУЗКА УРОВНЯ ${state.level}`, canvas.width / 2, canvas.height / 2 - 15);
+
+              ctx.font = `${CELL * 1.1}px -apple-system, sans-serif`;
+              ctx.fillStyle = '#9ca3af';
+              ctx.fillText('Пожалуйста, подождите...', canvas.width / 2, canvas.height / 2 + 15);
+
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'alphabetic';
+            }
+          }
+
+          // =============================================
+          // ИГРОВОЙ ЦИКЛ
+          // =============================================
+
+          let stepAccum = 0;
+          const STEP_MS = 90;   // Каждые 90 мс двигаем игрока на одну клетку
+
+          function gameLoop(timestamp) {
+            if (!state.running) return;
+
+            // Если игра находится в режиме загрузки — только рисуем экран загрузки и ждем
+            if (state.loading) {
+              draw();
+              state.animFrameId = requestAnimationFrame(gameLoop);
+              return;
+            }
+
+            const dt = Math.min(timestamp - (state.lastTime || timestamp), 50);
+            state.lastTime = timestamp;
+
+            if (!state.paused) {
+              stepAccum += dt;
+              while (stepAccum >= STEP_MS) {
+                updatePlayer();
+                stepAccum -= STEP_MS;
+              }
+              updateEnemy(dt);
+            }
+
+            draw();
+            updateHUD();
+
+            state.animFrameId = requestAnimationFrame(gameLoop);
+          }
+
+          // =============================================
+          // HUD
+          // =============================================
+
+          function updateHUD() {
+            const pct = calcFillPercent(state.grid);
+            levelEl.textContent = state.level;
+            fillEl.textContent = Math.floor(pct * 100) + '%';
+            livesEl.textContent = '❤️'.repeat(Math.max(0, state.lives));
+            scoreEl.textContent = state.score;
+          }
+
+          // =============================================
+          // МОДАЛЬНОЕ ОКНО ПОБЕДЫ / ПОРАЖЕНИЯ
+          // =============================================
+
+          function showModal(won, pct) {
+            const pctDisplay = pct ? Math.floor(pct * 100) + '%' : '--';
+            modalIcon.textContent = won ? '🎉' : '💀';
+            modalTitle.textContent = won ? 'Уровень пройден!' : 'Игра окончена';
+            modalTitle.className = 'modal-title' + (won ? '' : ' lose');
+            modalSub.textContent = won
+              ? `Захвачено ${pctDisplay} территории!`
+              : 'Жизни закончились...';
+            modalLevel.textContent = state.level;
+            modalFill.textContent = pctDisplay;
+            modalScore.textContent = state.score;
+            modalBtn.textContent = won ? (state.level < 10 ? 'Следующий уровень' : 'Начать сначала') : 'Попробовать снова';
+            modal.classList.remove('hidden');
+          }
+
+          // =============================================
+          // УПРАВЛЕНИЕ КЛАВИАТУРОЙ
+          // =============================================
+
+          const keysDown = {};
+
+          function onKeyDown(e) {
+            if (!widget.contains(document.activeElement) && document.activeElement !== document.body) return;
+            const p = state.player;
+            if (!state.running || state.paused || !p.alive) return;
+
+            switch (e.key) {
+              case 'ArrowUp':
+                e.preventDefault();
+                // Запрещаем разворот на 180° во время рисования линии
+                if (p.onBorder || p.dirRow !== 1) { p.dirCol = 0; p.dirRow = -1; }
+                break;
+              case 'ArrowDown':
+                e.preventDefault();
+                if (p.onBorder || p.dirRow !== -1) { p.dirCol = 0; p.dirRow = 1; }
+                break;
+              case 'ArrowLeft':
+                e.preventDefault();
+                if (p.onBorder || p.dirCol !== 1) { p.dirCol = -1; p.dirRow = 0; }
+                break;
+              case 'ArrowRight':
+                e.preventDefault();
+                if (p.onBorder || p.dirCol !== -1) { p.dirCol = 1; p.dirRow = 0; }
+                break;
+              case ' ':
+              case 'Escape':
+                e.preventDefault();
+                togglePause();
+                break;
+            }
+          }
+
+          document.addEventListener('keydown', onKeyDown);
+
+          // =============================================
+          // МОБИЛЬНОЕ УПРАВЛЕНИЕ (D-pad кнопки)
+          // =============================================
+
+          function bindDpad(btnId, dc, dr) {
+            const btn = widget.querySelector('#' + btnId);
+            if (!btn) return;
+
+            const activate = (e) => {
+              e.preventDefault();
+              const p = state.player;
+              if (!state.running || state.paused || !p.alive) return;
+              // Запрещаем разворот на 180° во время рисования линии
+              const isReverse = !p.onBorder && (p.dirCol === -dc && p.dirRow === -dr);
+              if (!isReverse) { p.dirCol = dc; p.dirRow = dr; }
+            };
+
+            btn.addEventListener('touchstart', activate, { passive: false });
+            btn.addEventListener('mousedown', activate);
+          }
+
+          bindDpad('btn-up', 0, -1);
+          bindDpad('btn-down', 0, 1);
+          bindDpad('btn-left', -1, 0);
+          bindDpad('btn-right', 1, 0);
+
+          // =============================================
+          // ПАУЗА
+          // =============================================
+
+          function togglePause() {
+            if (!state.running) return;
+            state.paused = !state.paused;
+            pauseBtn.textContent = state.paused ? 'Продолжить' : 'Пауза';
+            if (!state.paused) {
+              state.lastTime = performance.now();
+            }
+          }
+
+          // =============================================
+          // ЗАПУСК УРОВНЯ
+          // =============================================
+
+          async function startLevel(levelNum) {
+            if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+            initLevel(levelNum);
+
+            state.running = true;
+            state.loading = true; // Включаем режим загрузки
+            state.lastTime = 0;
+            stepAccum = 0;
+            pauseBtn.textContent = 'Пауза';
+            modal.classList.add('hidden');
+            updateHUD();
+
+            // Запускаем игровой цикл сразу — он будет отрисовывать экран загрузки
+            state.animFrameId = requestAnimationFrame(gameLoop);
+
+            const GAME_W = COLS * CELL;
+            const GAME_H = ROWS * CELL;
+            const catUrl = `https://cataas.com/cat?width=${GAME_W}&height=${GAME_H}&t=${Date.now()}`;
+
+            capturedPattern = null; // Сбрасываем старый паттерн
+
+            const startTime = performance.now();
+            const MAX_IMAGE_WAIT = 1500; // Сколько максимум секунд ждать кота (1.5 сек)
+
+            try {
+              // Пытаемся загрузить кота, но даём серверу не больше 1.5 секунд
+              capturedPattern = await withTimeout(buildStretchedPattern(catUrl, GAME_W, GAME_H), MAX_IMAGE_WAIT);
+            } catch (e) {
+              // Если кот не загрузился или вышел таймаут — моментально ставим SVG
+              try {
+                capturedPattern = await buildPattern(SVG_PATTERN_SRC, 64);
+              } catch (_) {
+                capturedPattern = null; // Крайний фолбек, если сломалось всё
+              }
+            }
+
+            // Делаем так, чтобы экран загрузки висел минимум 1.2 секунды для плавности
+            const elapsed = performance.now() - startTime;
+            const remainingDelay = Math.max(0, 1200 - elapsed);
+            if (remainingDelay > 0) {
+              await delay(remainingDelay);
+            }
+
+            // Загрузка завершена! Выключаем экран загрузки
+            state.loading = false;
+            // Сбрасываем таймер, чтобы враги не «телепортировались» из-за накопившегося времени задержки
+            state.lastTime = performance.now();
+          }
+
+          // =============================================
+          // НОВАЯ ИГРА (с нуля)
+          // =============================================
+
+          function newGame() {
+            state.lives = MAX_LIVES;
+            state.score = 0;
+            state.level = 1;
+            startLevel(1);
+          }
+
+          // =============================================
+          // ОБРАБОТЧИКИ КНОПОК
+          // =============================================
+
+          startBtn.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            widget.focus();
+            newGame();
+          });
+
+          newGameBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            newGame();
+          });
+
+          pauseBtn.addEventListener('click', togglePause);
+
+          modalBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            if (state.levelWon) {
+              if (state.level < 10) {
+                state.level++;
+                startLevel(state.level);
+              } else {
+                // После 10 уровня — начинаем заново, но сохраняем счёт
+                state.level = 1;
+                newGame();
+              }
+            } else {
+              // Поражение — новая игра
+              newGame();
+            }
+          });
+
+          // =============================================
+          // АДАПТИВНЫЙ РАЗМЕР ХОЛСТА
+          // =============================================
+
+          resizeCanvas();
+
+          let resizeTimeout;
+          window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(resizeCanvas, 150);
+          });
+
+          // =============================================
+          // ПЕРВОНАЧАЛЬНЫЙ РЕНДЕР И ПОКАЗ СТАРТА
+          // =============================================
+
+          // Рисуем пустой экран до нажатия «Начать»
+          initLevel(1);
+          draw();
+          startScreen.classList.remove('hidden');
+
+          // =============================================
+          // АВТОМАТИЧЕСКАЯ ОЧИСТКА
+          // =============================================
+
+          let cleanupDone = false;
+          let containerChecker = null;
+
+          function performCleanup() {
+            if (cleanupDone) return;
+            cleanupDone = true;
+
+            if (containerChecker) clearInterval(containerChecker);
+            if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+
+            document.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('resize', resizeCanvas);
+
+            if (window.destroyqix) delete window.destroyqix;
+          }
+
+          containerChecker = setInterval(() => {
+            const w = document.getElementById('qix-widget');
+            if (!w || !document.body.contains(w)) performCleanup();
+          }, 1000);
+
+          window.destroyqix = performCleanup;
+
+        })(); // End of game IIFE
+      }   // End of initializeGame
+
+      initializeGame();
+    }   // End of setupGame
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupGame);
+    } else {
+      setupGame();
     }
-
-    function gameLoop() {
-        if (gameState.gameStarted) {
-            redraw();
-        }
-        animationId = requestAnimationFrame(gameLoop);
-    }
-
-    function checkQixCollisionsWithBorder() {
-        const borderWidth = 5;
-        const radius = qixEnemy.radius;
-        if (qixEnemy.x - radius < borderWidth || qixEnemy.x + radius > CONFIG.CANVAS_WIDTH - borderWidth) loseLife();
-        if (qixEnemy.y - radius < borderWidth || qixEnemy.y + radius > CONFIG.CANVAS_HEIGHT - borderWidth) loseLife();
-    }
-
-    function checkQixCollisionsWithPaths() {
-        if (gameState.currentPath.length > 0) {
-            if (qixEnemy.checkCollisionWithPath(gameState.currentPath)) loseLife();
-        }
-    }
-
-    elements.canvas.addEventListener('mousedown', startDrawing);
-    elements.canvas.addEventListener('mousemove', draw);
-    elements.canvas.addEventListener('mouseup', stopDrawing);
-    elements.canvas.addEventListener('mouseleave', stopDrawing);
-
-    elements.canvas.addEventListener('touchstart', (e) => {
-        const touch = e.touches[0];
-        startDrawing({ clientX: touch.clientX, clientY: touch.clientY });
-    });
-
-    elements.canvas.addEventListener('touchmove', (e) => {
-        const touch = e.touches[0];
-        draw({ clientX: touch.clientX, clientY: touch.clientY });
-    });
-
-    elements.canvas.addEventListener('touchend', stopDrawing);
-
-    elements.startButton.addEventListener('click', () => {
-        initGame();
-        startGameSession();
-        gameLoop();
-    });
-
-    elements.nextLevelBtn.addEventListener('click', nextLevel);
-    elements.restartBtn.addEventListener('click', restartGame);
-    elements.restartGameBtn.addEventListener('click', restartGame);
-
-    elements.undoBtn.addEventListener('click', () => {
-        if (gameState.filledRegions.length > 0 && gameState.gameStarted) {
-            gameState.filledRegions.pop();
-            calculateFillPercentage();
-            updateStats();
-            redraw();
-        }
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-        initGame();
-    });
+  })();
 </script>
